@@ -1,0 +1,152 @@
+{% extends "_base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+  .mobile-notification-wrapper {
+    padding-top: 70px;
+    padding-bottom: 90px;
+  }
+
+  .notification-header {
+    font-size: 1.3rem;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 1rem;
+    color: #6a14eb;
+    font-family: 'Quicksand', sans-serif;
+  }
+
+  .notification-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+    border-left: 4px solid transparent;
+  }
+
+  .notification-item:hover {
+    background-color: #f3f0ff;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+  }
+
+  .notification-item.unread {
+    background-color: #6a14eb92;
+    border-left-color: #6a14eb;
+  }
+
+  .notification-item.read {
+    background-color: #f8f6fd;
+    border-left-color: #d2bfff;
+  }
+
+  .notification-icon {
+    font-size: 1.3rem;
+    color: #6a14eb;
+    flex-shrink: 0;
+  }
+
+  .notification-content {
+    flex-grow: 1;
+  }
+
+  .notification-content .message {
+    font-size: 0.95rem;
+    font-family: 'Quicksand', sans-serif;
+    margin-bottom: 4px;
+    line-height: 1.2;
+  }
+
+  .notification-content .timestamp {
+    font-size: 0.75rem;
+    color: #ccc;
+  }
+
+  .notification-empty,
+  .notification-error {
+    text-align: center;
+    font-size: 0.95rem;
+    color: #777;
+    padding: 1rem 0;
+  }
+</style>
+
+<!-- Auto-redirect to home if not on mobile -->
+<script>
+  function redirectIfNotMobile() {
+    if (window.innerWidth > 575.9) {
+      window.location.href = "/Home/";
+    }
+  }
+
+  // Initial check on page load
+  redirectIfNotMobile();
+
+  // Also check if screen size changes after load
+  window.addEventListener("resize", () => {
+    redirectIfNotMobile();
+  });
+</script>
+
+<div class="container mobile-notification-wrapper">
+  <div class="notification-header">Your Notifications</div>
+  <div id="notificationList" class="list-group">
+    <div class="notification-empty">Loading...</div>
+  </div>
+</div>
+
+<script>
+  function getNotificationIcon(message) {
+    if (message.toLowerCase().includes("liked")) {
+      return '<i class="fas fa-heart notification-icon"></i>';
+    } else if (message.toLowerCase().includes("commented")) {
+      return '<i class="fas fa-comment notification-icon"></i>';
+    } else {
+      return '<i class="fas fa-bell notification-icon"></i>';
+    }
+  }
+
+  function fetchMobileNotifications() {
+    fetch('/post/notifications/')
+      .then(res => res.json())
+      .then(data => {
+        const list = document.getElementById("notificationList");
+        list.innerHTML = "";
+
+        if (data.notifications.length === 0) {
+          list.innerHTML = `<div class="notification-empty">You have no notifications yet.</div>`;
+        } else {
+          data.notifications.forEach(notification => {
+            const statusClass = notification.is_read ? 'read' : 'unread';
+            const iconHTML = getNotificationIcon(notification.message);
+
+            const item = `
+              <a href="/notifications/read/${notification.id}/" class="list-group-item list-group-item-action notification-item ${statusClass}">
+                ${iconHTML}
+                <div class="notification-content">
+                  <div class="message">${notification.message}</div>
+                  <div class="timestamp">${notification.created_at} ago</div>
+
+                </div>
+              </a>
+            `;
+            list.innerHTML += item;
+          });
+        }
+      })
+      .catch(error => {
+        document.getElementById("notificationList").innerHTML =
+          `<div class="notification-error">Something went wrong. Try again later.</div>`;
+        console.error("Fetch error:", error);
+      });
+  }
+
+  document.addEventListener("DOMContentLoaded", fetchMobileNotifications);
+  window.addEventListener("pageshow", function (event) {
+  // If the page was restored from bfcache (back-forward cache), re-fetch data
+  if (event.persisted || (window.performance && performance.getEntriesByType("navigation")[0].type === "back_forward")) {
+    fetchMobileNotifications(); // Re-fetch to ensure updated read state
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email OTP</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .email-container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        .header {
+            font-size: 32px;
+            font-weight: bold;
+            color: #6a14eb;
+            padding-bottom: 20px;
+        }
+        
+        h1 {
+            color: #6a14eb;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        p {
+            font-size: 16px;
+            color: #333;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+        
+        .otp-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 20px 0;
+            padding: 20px;
+        }
+        
+        .otp {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .otp-digit {
+            font-size: 24px;
+            font-weight: bold;
+            color: #6a14eb;
+            padding: 10px 15px;
+            border: 2px solid #6a14eb;
+            border-radius: 8px;
+            background-color: #ffffff;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .footer {
+            text-align: center;
+            font-size: 14px;
+            color: #777;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="email-container">
+        <!-- Header with "Chautari" title -->
+        <div class="header">Chautari</div>
+
+        <!-- Main content -->
+        <div class="main-content">
+            <h1>OTP Verification</h1>
+            <p>Hello there,</p>
+            <p>Welcome to Chautari! To ensure your account security, we need to verify your email address. Please use
+                the One-Time Password (OTP) below to complete the verification process:</p>
+
+            <!-- OTP -->
+            <div class="otp-container">
+                <div class="otp">
+                    {% for digit in otp %}
+                    <span class="otp-digit">{{ digit }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <p>This OTP is valid for the next 2 minutes. If you didn't request this, you can safely ignore this email.
+            </p>
+            <p>If you have any questions or need assistance, feel free to reach out to our support team.</p>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>Best regards,<br>Chautari Team</p>
+        </div>
+    </div>
+</body>
+
+</html>

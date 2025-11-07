@@ -1,0 +1,305 @@
+{% extends '_base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+  :root {
+    --theme-color: #6a14eb;
+    --theme-hover: #4a0d9b;
+    --light-purple: #f3eefe;
+    --light-gray: #f8f9fa;
+    --card-shadow: 0 4px 20px rgba(106, 20, 235, 0.08);
+  }
+
+  .my-circles-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+      margin-top: 60px;
+  }
+
+  .page-header {
+    text-align: center;
+    margin-bottom: 3rem;
+    position: relative;
+  }
+
+  .page-title {
+    color: var(--theme-color);
+    font-weight: 800;
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    position: relative;
+    display: inline-block;
+  }
+
+  .page-title::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 5px;
+    background: var(--theme-color);
+    border-radius: 3px;
+  }
+
+  .page-subtitle {
+    color: #6c757d;
+    font-size: 1.1rem;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .circles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 2rem;
+  }
+
+  .circle-card {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--card-shadow);
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border: 1px solid rgba(106, 20, 235, 0.1);
+  }
+
+  .circle-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(106, 20, 235, 0.15);
+  }
+
+  .circle-image-container {
+    position: relative;
+    height: 200px;
+    overflow: hidden;
+  }
+
+  .circle-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+
+  .circle-card:hover .circle-image {
+    transform: scale(1.05);
+  }
+
+  .circle-badge {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: rgba(255, 255, 255, 0.9);
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--theme-color);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .circle-content {
+    padding: 1.5rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .circle-name {
+    color: var(--theme-color);
+    font-weight: 700;
+    font-size: 1.3rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .circle-description {
+    color: #495057;
+    line-height: 1.5;
+    margin-bottom: 1.25rem;
+    flex: 1;
+  }
+
+  .circle-meta {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: auto;
+  }
+
+  .circle-members {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #6c757d;
+    font-size: 0.9rem;
+  }
+
+  .circle-members i {
+    color: var(--theme-color);
+  }
+
+  .view-btn {
+    background: var(--theme-color);
+    color: white;
+    border: none;
+    padding: 0.5rem 1.25rem;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: auto;
+  }
+
+  .view-btn:hover {
+    background: var(--theme-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(106, 20, 235, 0.3);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 3rem;
+    background: white;
+    border-radius: 16px;
+    box-shadow: var(--card-shadow);
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .empty-icon {
+    font-size: 3.5rem;
+    color: var(--theme-color);
+    margin-bottom: 1.5rem;
+  }
+
+  .empty-title {
+    color: var(--theme-color);
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
+
+  .empty-text {
+    color: #6c757d;
+    font-size: 1.1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .explore-link {
+    color: white;
+    background: var(--theme-color);
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s;
+    display: inline-block;
+  }
+
+  .explore-link:hover {
+    background: var(--theme-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(106, 20, 235, 0.3);
+    color: white;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 992px) {
+    .circles-grid {
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    }
+  }
+
+  @media (max-width: 768px) {
+    .page-title {
+      font-size: 2rem;
+    }
+    
+    .circle-image-container {
+      height: 180px;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .page-title {
+      font-size: 1.8rem;
+    }
+    
+    .page-subtitle {
+      font-size: 1rem;
+    }
+    
+    .empty-state {
+      padding: 2rem 1rem;
+    }
+  }
+</style>
+
+<div class="my-circles-container">
+  <div class="page-header">
+    <h1 class="page-title">My Chautari Circles</h1>
+    <p class="page-subtitle">Your personal communities where you connect and share</p>
+  </div>
+
+  {% if joined_circles %}
+  <div class="circles-grid">
+    {% for membership in joined_circles %}
+    <div class="circle-card">
+      <div class="circle-image-container">
+        <img 
+          src="{{ membership.circle.cover_image.url }}" 
+          class="circle-image" 
+          alt="{{ membership.circle.name }}"
+          loading="lazy"
+        >
+        <div class="circle-badge">
+          <i class="fas fa-users"></i>
+          <span>Member</span>
+        </div>
+      </div>
+      <div class="circle-content">
+        <h3 class="circle-name">{{ membership.circle.name }}</h3>
+        <p class="circle-description">{{ membership.circle.description|truncatewords:20 }}</p>
+        <div class="circle-meta">
+          <div class="circle-members">
+            <i class="fas fa-user-friends"></i>
+            <span>{{ membership.circle.memberships.count }} members</span>
+          </div>
+          <a href="{% url 'circle_detail' membership.circle.id %}" class="view-btn">
+            <i class="fas fa-arrow-right"></i> View
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">
+      <i class="fas fa-users-slash"></i>
+    </div>
+    <h3 class="empty-title">No Circles Yet</h3>
+    <p class="empty-text">You haven't joined any Chautari circles yet. Explore Circles to find ones that match your interests.</p>
+    <a href="{% url 'explore_circles' %}" class="explore-link">
+      <i class="fas fa-compass"></i> Explore Circles
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Font Awesome for icons -->
+<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+{% endblock %}

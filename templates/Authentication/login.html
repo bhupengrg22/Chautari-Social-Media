@@ -1,0 +1,307 @@
+<!doctype html>
+{% load static %}
+<html lang="en">
+
+<head>
+  <!-- Required meta tags -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="shortcut icon" href="{% static 'img/favicon.png' %}" type="image/x-icon">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="shortcut icon" href="{%static 'img/logo.png'%}" type="image/x-icon">
+  <title>Chautari - Login</title>
+  <style>
+    /* General Styles */
+    body {
+      font-family: 'Poppins', sans-serif; /* Primary font */
+      background: #f8f9fa;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      opacity: 0;
+      animation: fadeIn 1s ease-in-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    .login {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      width: 90%;
+      max-width: 900px;
+      margin: 20px;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: slideUp 0.5s ease-in-out 0.5s forwards;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .login-content {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .login-form,
+    .login-image {
+      flex: 1;
+      padding: 40px;
+    }
+
+    .login-form {
+      background: #fff;
+    }
+
+    .login-image {
+      background: #6a14eb;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+      text-align: center;
+    }
+
+    .welcome-text {
+      font-family: 'Playfair Display', serif; /* Secondary font for headings */
+      font-size: 54px;
+      font-weight: bold;
+      color: #ffdd57; /* Yellow color for contrast */
+      margin-bottom: 10px;
+      animation: bounce 2s infinite;
+    }
+
+    .welcome-slogan {
+      font-family: 'Poppins', sans-serif; /* Primary font */
+      font-size: 20px;
+      color: #fff;
+      margin-bottom: 20px;
+      font-weight: lighter;
+      opacity: 0.9;
+    }
+
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% {
+        transform: translateY(0);
+      }
+      40% {
+        transform: translateY(-20px);
+      }
+      60% {
+        transform: translateY(-10px);
+      }
+    }
+
+    .login-image span {
+      font-size: 14px;
+    }
+
+    .login-image a {
+      color: #ffdd57;
+      text-decoration: none;
+    }
+
+    .login-image a:hover {
+      text-decoration: underline;
+    }
+
+    .form-title {
+      font-family: 'Playfair Display', serif; /* Secondary font for headings */
+      font-size: 24px;
+      font-weight: bold;
+      margin-bottom: 20px;
+      color: #6a14eb;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 14px;
+      color: #333;
+      margin-bottom: 5px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .form-group input:focus {
+      border-color: #6a14eb;
+      box-shadow: 0 0 5px rgba(106, 20, 235, 0.5);
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0% {
+        box-shadow: 0 0 5px rgba(106, 20, 235, 0.5);
+      }
+      50% {
+        box-shadow: 0 0 10px rgba(106, 20, 235, 0.8);
+      }
+      100% {
+        box-shadow: 0 0 5px rgba(106, 20, 235, 0.5);
+      }
+    }
+
+    .password-container {
+      position: relative;
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: #6a14eb;
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      padding: 10px;
+      margin-top: 20px;
+      background: #6a14eb;
+      border: none;
+      border-radius: 5px;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    button[type="submit"]:hover {
+      background: #5a10d1;
+    }
+
+    .error-message {
+      color: red;
+      font-size: 12px;
+      margin-top: 5px;
+    }
+
+    /* Responsive Styles */
+    @media (max-width: 768px) {
+      .login-content {
+        flex-direction: column;
+      }
+
+      .login-form
+      {
+        padding: 20px;
+        margin: 25px;
+      }
+
+      .login-image {
+        order: -1;
+      }
+
+      .welcome-text {
+        font-size: 36px; /* Smaller font size for mobile */
+      }
+
+      .welcome-slogan {
+        font-size: 16px; /* Smaller font size for mobile */
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Login form -->
+  <section class="login">
+    <div class="container">
+      <div class="login-content">
+        <div class="login-form">
+          <h2 class="form-title">Sign In</h2>
+          <span class="error-message">
+            {% if msg %}
+            {{ msg | safe }}
+            {% endif %}
+          </span>
+          <form method="POST" class="register-form" id="login-form">
+            {% csrf_token %}
+            <div class="form-group">
+              <label for="email"><i class="fas fa-envelope"></i> Email</label>
+              {{ form.email }}
+              {% if form.email.errors %}
+              <span class="error-message">{{ form.email.errors.0 }}</span>
+              {% endif %}
+            </div>
+            <div class="form-group">
+              <label for="password"><i class="fas fa-lock"></i> Password</label>
+              <div class="password-container">
+                {{ form.password }}
+                <i class="fas fa-eye toggle-password" id="toggle-password"></i>
+              </div>
+              {% if form.password.errors %}
+              <span class="error-message">{{ form.password.errors.0 }}</span>
+              {% endif %}
+            </div>
+            <button type="submit">Log In</button>
+          </form>
+          <div class="option-choose">
+            <span><a href="{% url 'password_reset' %}" class="forgot-password-link">Forgot your password?</a></span>
+          </div>
+        </div>
+        <div class="login-image">
+          <div class="welcome-text">Welcome Back!</div>
+          <div class="welcome-slogan">Continue your journey of connection..</div>
+          <span style="margin-top: 100px; font-size: 20px;">New to Chautari? <a href="{% url 'register' %}">Sign Up</a></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Function to toggle password visibility
+    const togglePassword = document.getElementById('toggle-password');
+    const passwordInput = document.getElementById('id_password');
+
+    togglePassword.addEventListener('click', () => {
+      if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        togglePassword.classList.remove('fa-eye');
+        togglePassword.classList.add('fa-eye-slash');
+      } else {
+        passwordInput.type = 'password';
+        togglePassword.classList.remove('fa-eye-slash');
+        togglePassword.classList.add('fa-eye');
+      }
+    });
+  </script>
+</body>
+
+</html>

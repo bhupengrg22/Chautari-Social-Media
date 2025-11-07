@@ -1,0 +1,428 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Voice Call {% if is_group %}
+        {{ group_name }}
+        {% else %}
+        {{ remote_user_name }}
+        {% endif %}
+    </title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --theme-color: #6a14eb;
+            --theme-hover: #4a0d9b;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-primary: #2d3748;
+            --text-secondary: #718096;
+            --border-color: #e2e8f0;
+            --success-color: #48bb78;
+            --danger-color: #e53e3e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .call-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+            width: 100%;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .call-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .call-header h2 {
+            color: var(--theme-color);
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        #status-text {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .participants-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .participant-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .participant-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .participant-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--theme-color);
+            margin-bottom: 1rem;
+        }
+
+        .participant-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .participant-status {
+            display: flex;
+            align-items: center;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+            background-color: var(--success-color);
+        }
+
+        .status-indicator.muted {
+            background-color: var(--danger-color);
+        }
+
+        .call-controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s;
+        }
+
+        #toggle-mic {
+            background-color: var(--theme-color);
+            color: white;
+        }
+
+        #toggle-mic:hover {
+            background-color: var(--theme-hover);
+        }
+
+        #toggle-mic.muted {
+            background-color: var(--danger-color);
+        }
+
+        #leave-call {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        #leave-call:hover {
+            background-color: #c53030;
+        }
+
+        .call-timer {
+            text-align: center;
+            font-size: 1.2rem;
+            margin-top: 1rem;
+            color: var(--text-secondary);
+        }
+
+        @media (max-width: 768px) {
+            .participants-grid {
+                grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            }
+
+            .participant-card {
+                padding: 1rem;
+            }
+
+            .participant-avatar {
+                width: 80px;
+                height: 80px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .call-header h2 {
+                font-size: 1.5rem;
+            }
+
+            .participants-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .control-btn {
+                padding: 0.7rem 1.2rem;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="call-wrapper">
+        <div class="call-header">
+            <h2><i class="fas fa-phone-alt"></i> Voice Call -
+                {% if is_group %}
+                {{ group_name }}
+                {% else %}
+                {{ remote_user_name }}
+                {% endif %}
+            </h2>
+
+            <p id="status-text">Connecting to call...</p>
+            <div class="call-timer" id="call-timer">00:00:00</div>
+        </div>
+
+        <div class="participants-grid" id="participants-list">
+            <!-- Participants will be added dynamically -->
+        </div>
+
+        <div class="call-controls">
+            <button id="toggle-mic" class="control-btn">
+                <i class="fas fa-microphone"></i> Mute
+            </button>
+            <button id="leave-call" class="control-btn">
+                <i class="fas fa-phone-slash"></i> Leave
+            </button>
+        </div>
+    </div>
+
+    <script src="https://download.agora.io/sdk/release/AgoraRTC_N.js"></script>
+    <script>
+        const roomId = "{{ room_id }}";
+        const userId = "{{ user_id }}";
+        const userName = "{{ user_name|escapejs }}";
+        const isCaller = "{{ is_caller|yesno:'true,false' }}" === "true";
+        const profilePic = "{% if profile_pic %}{{ profile_pic }}{% else %}{% static 'img/default_profile.png' %}{% endif %}";
+        const isGroupCall = "{{ is_group|yesno:'true,false' }}" === "true";
+
+        const notifSocket = new WebSocket(`ws://${window.location.host}/ws/notifications/${userId}/`);
+
+        let agoraClient;
+        let localAudioTrack;
+        let isMuted = false;
+        let callStartTime;
+        let durationInterval;
+        let hasOtherJoined = false;
+
+        const statusText = document.getElementById("status-text");
+        const callTimer = document.getElementById("call-timer");
+        const toggleMicBtn = document.getElementById("toggle-mic");
+        const leaveCallBtn = document.getElementById("leave-call");
+        const participantsList = document.getElementById("participants-list");
+
+        notifSocket.onopen = () => {
+            if (isCaller) {
+                notifSocket.send(JSON.stringify({
+                    incoming_call: true,
+                    room_id: roomId
+                }));
+            } else {
+                notifSocket.send(JSON.stringify({
+                    call_joined: true,
+                    room_id: roomId
+                }));
+            }
+        };
+
+        notifSocket.onmessage = (e) => {
+            const data = JSON.parse(e.data);
+
+            if (data.call_declined) {
+                if (isCaller) {
+                    endCall("User did not answer ❌");
+                } else {
+                    endCall("Call was declined ❌");
+                }
+            }
+
+            else if (data.leave_call) {
+                if (!isGroupCall) {
+                    endCall("Call ended ❌");
+                } else {
+                    // Group: show someone left, unless you're the last remaining
+                    removeParticipant(data.user_id);
+                    if (document.querySelectorAll(".participant-card").length === 1) {
+                        endCall("Call ended ❌");
+                    }
+                }
+            }
+
+            else if (data.call_joined) {
+                hasOtherJoined = true;
+                statusText.textContent = `${data.user_name} joined the call ✅`;
+                addParticipant(data.user_id, data.user_name, data.profile_pic);
+            }
+        };
+
+
+        async function initAgoraClient() {
+            try {
+                statusText.textContent = "Calling...";
+                const res = await fetch(`/chat/get_voice_token/?room_id=${roomId}`);
+                const { token, app_id, channel, uid } = await res.json();
+
+                agoraClient = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
+
+                agoraClient.on("user-published", async (user, mediaType) => {
+                    await agoraClient.subscribe(user, mediaType);
+                    if (mediaType === "audio") {
+                        user.audioTrack.play();
+                        hasOtherJoined = true;
+                        startCallTimer();
+                        statusText.textContent = "✅ Connected";
+                        addParticipant(user.uid, "{{ remote_user_name|default:'User' }}", "{{ remote_user_pic }}");
+                    }
+                });
+
+                agoraClient.on("user-left", (user) => {
+                    if (!isGroupCall) {
+                        endCall("User left ❌");
+                    } else {
+                        removeParticipant(user.uid);
+                    }
+                });
+
+                await agoraClient.join(app_id, channel, token, uid);
+                localAudioTrack = await AgoraRTC.createMicrophoneAudioTrack();
+                await agoraClient.publish([localAudioTrack]);
+
+                addParticipant(uid, "You", profilePic, true);
+            } catch (error) {
+                statusText.textContent = "❌ Failed to join";
+                console.error("Call error:", error);
+            }
+        }
+
+        function addParticipant(uid, name, img, isLocal = false) {
+            if (document.getElementById(`participant-${uid}`)) return;
+
+            const card = document.createElement('div');
+            card.className = "participant-card";
+            card.id = `participant-${uid}`;
+            card.innerHTML = `
+            <img src="${img}" class="participant-avatar" alt="${name}">
+            <h3 class="participant-name">${isLocal ? 'You' : name}</h3>
+            <div class="participant-status">
+                <span class="status-indicator ${isLocal && isMuted ? 'muted' : ''}"></span>
+                <span>${isLocal && isMuted ? 'Muted' : 'Speaking'}</span>
+            </div>
+        `;
+            participantsList.appendChild(card);
+        }
+
+        function removeParticipant(uid) {
+            const el = document.getElementById(`participant-${uid}`);
+            if (el) el.remove();
+        }
+
+        function startCallTimer() {
+            callStartTime = new Date();
+            clearInterval(durationInterval);
+            durationInterval = setInterval(updateCallTimer, 1000);
+        }
+
+        function updateCallTimer() {
+            const now = new Date() - callStartTime;
+            const h = String(Math.floor(now / 3600000)).padStart(2, '0');
+            const m = String(Math.floor((now % 3600000) / 60000)).padStart(2, '0');
+            const s = String(Math.floor((now % 60000) / 1000)).padStart(2, '0');
+            callTimer.textContent = `${h}:${m}:${s}`;
+        }
+
+        toggleMicBtn.addEventListener("click", () => {
+            isMuted = !isMuted;
+            localAudioTrack.setEnabled(!isMuted);
+            toggleMicBtn.innerHTML = isMuted
+                ? `<i class="fas fa-microphone-slash"></i> Unmute`
+                : `<i class="fas fa-microphone"></i> Mute`;
+            toggleMicBtn.classList.toggle("muted", isMuted);
+
+            const indicator = document.querySelector(`#participant-${userId} .status-indicator`);
+            if (indicator) {
+                indicator.className = `status-indicator${isMuted ? ' muted' : ''}`;
+                indicator.nextElementSibling.textContent = isMuted ? 'Muted' : 'Speaking';
+            }
+        });
+
+        leaveCallBtn.addEventListener("click", async () => {
+            try {
+                localAudioTrack?.close();
+                await agoraClient.leave();
+
+                if (notifSocket.readyState === WebSocket.OPEN) {
+                    notifSocket.send(JSON.stringify({
+                        leave_call: true,
+                        room_id: roomId
+                    }));
+                }
+
+                const msg = hasOtherJoined ? "You left the call" : "Call canceled";
+                endCall(msg);
+            } catch (err) {
+                console.error("Leave call error:", err);
+            }
+        });
+
+
+        function endCall(msg) {
+            statusText.textContent = msg;
+            clearInterval(durationInterval);
+            setTimeout(() => window.close(), 2000);
+        }
+
+        window.addEventListener("load", initAgoraClient);
+    </script>
+</body>
+
+</html>

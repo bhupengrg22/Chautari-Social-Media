@@ -1,0 +1,155 @@
+{% extends '_base.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="mb-1">
+        <i class="fas fa-flag text-danger me-2"></i>
+        Flagged Content Review
+      </h2>
+      <p class="text-muted mb-0">Circle: <span class="fw-bold text-primary">{{ circle.name }}</span></p>
+    </div>
+    <span class="badge bg-danger rounded-pill px-3 py-2">
+      {{ flagged_posts|length }} flagged item{{ flagged_posts|pluralize }}
+    </span>
+  </div>
+
+  {% if flagged_posts %}
+  <div class="row g-4">
+    {% for item in flagged_posts %}
+    <div class="col-lg-8 mx-auto">
+      <div class="card border-start border-3 border-danger shadow-sm">
+        <div class="card-header bg-light-danger bg-opacity-10 d-flex justify-content-between align-items-center">
+          <div class="d-flex align-items-center">
+            <img src="{% if item.user.profile.profile_pic %}{{ item.user.profile.profile_pic.url }}{% else %}{% static 'img/default_profile.png' %}{% endif %}"
+                 class="rounded-circle me-3" width="50" height="50" style="object-fit: cover;">
+            <div>
+              <h6 class="mb-0">{{ item.user.profile.full_name }}</h6>
+              <div class="text-muted small">
+                <span>{{ item.created_at|timesince }} ago</span>
+                <span class="mx-2">•</span>
+                <span class="fw-bold text-danger">Reason: {{ item.reason|title }}</span>
+                {% if item.reported_by %}
+                <span class="mx-2">•</span>
+                <span>Reported by {{ item.reported_by.profile.full_name }}</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          <div class="dropdown">
+            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" id="dropdownMenuButton-{{ item.id }}" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="fas fa-ellipsis-v"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton-{{ item.id }}">
+              <li><a class="dropdown-item" href="{% url 'approve_flagged_post_admin' item.post.id %}">
+                <i class="fas fa-check-circle text-success me-2"></i>Approve Post
+              </a></li>
+              <li><a class="dropdown-item" href="{% url 'reject_flagged_post_admin' item.post.id %}">
+                <i class="fas fa-trash-alt text-danger me-2"></i>Remove Post
+              </a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="#">
+                <i class="fas fa-user-slash text-warning me-2"></i>Warn User
+              </a></li>
+            </ul>
+          </div>
+        </div>
+        
+        <div class="card-body">
+          {% if item.text %}
+          <div class="alert alert-light border mb-3">
+            <p class="mb-0">{{ item.text }}</p>
+          </div>
+          {% endif %}
+          
+          {% if item.post.media_files.all %}
+          <div class="mt-3">
+            <div id="carousel-{{ item.post.id }}" class="carousel slide" data-bs-ride="carousel">
+              <div class="carousel-inner rounded-3 overflow-hidden">
+                {% for media in item.post.media_files.all %}
+                <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                  {% if media.file.url|is_video %}
+                  <div class="ratio ratio-16x9">
+                    <video controls class="bg-dark">
+                      <source src="{{ media.file.url }}" type="video/mp4">
+                    </video>
+                  </div>
+                  {% else %}
+                  <img src="{{ media.file.url }}" class="d-block w-100" alt="Post media" style="max-height: 500px; object-fit: contain;">
+                  {% endif %}
+                </div>
+                {% endfor %}
+              </div>
+              {% if item.post.media_files.all|length > 1 %}
+              <button class="carousel-control-prev" type="button" data-bs-target="#carousel-{{ item.post.id }}" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon bg-dark rounded-circle p-3" aria-hidden="true"></span>
+                <span class="visually-hidden">Previous</span>
+              </button>
+              <button class="carousel-control-next" type="button" data-bs-target="#carousel-{{ item.post.id }}" data-bs-slide="next">
+                <span class="carousel-control-next-icon bg-dark rounded-circle p-3" aria-hidden="true"></span>
+                <span class="visually-hidden">Next</span>
+              </button>
+              {% endif %}
+            </div>
+          </div>
+          {% endif %}
+        </div>
+        
+        <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+          <div>
+            <small class="text-muted">Flagged on {{ item.created_at|date:"M j, Y g:i a" }}</small>
+          </div>
+          <div class="d-flex gap-2">
+            <a href="{% url 'approve_flagged_post_admin' item.post.id %}" class="btn btn-success px-4">
+              <i class="fas fa-check me-2"></i> Approve
+            </a>
+            <a href="{% url 'reject_flagged_post_admin' item.post.id %}" class="btn btn-outline-danger px-4">
+              <i class="fas fa-trash-alt me-2"></i> Remove
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="text-center py-5 my-5">
+    <div class="mb-4">
+      <i class="fas fa-check-circle fa-4x text-success"></i>
+    </div>
+    <h3 class="fw-light">No Flagged Content</h3>
+    <p class="text-muted">There are currently no flagged posts requiring review in this circle.</p>
+    <a href="#" class="btn btn-outline-primary mt-3">
+      <i class="fas fa-arrow-left me-2"></i> Back to Dashboard
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+<style>
+  .card {
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.1);
+  }
+  .bg-light-danger {
+    background-color: rgba(220, 53, 69, 0.05);
+  }
+  .carousel-control-prev-icon,
+  .carousel-control-next-icon {
+    background-color: rgba(0,0,0,0.5);
+    background-size: 1.2rem;
+  }
+  .dropdown-toggle::after {
+    display: none;
+  }
+  .alert-light {
+    background-color: rgba(248, 249, 250, 0.7);
+  }
+</style>
+{% endblock %}

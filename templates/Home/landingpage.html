@@ -1,0 +1,413 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chautari - Connect, Share, Grow</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="shortcut icon" href="{% static 'img/logo.png' %}" type="image/x-icon">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <!-- GSAP Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.10.4/gsap.min.js"></script>
+    <style>
+        /* Custom Styles */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f8f9fa;
+            color: #333;
+        }
+
+        .navbar {
+            background: #3f029a;
+            /* Updated to #6a14eb */
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #fff !important;
+        }
+
+        .navbar-brand img {
+            height: 40px;
+            width: auto;
+            margin-right: 10px;
+        }
+
+        /* Custom Styles for the Sign Up Button */
+        .nav-link.login-btn {
+            color: rgb(0, 0, 0);
+            transition: all 0.3s ease;
+            font-weight: 500;
+            border: 1.5px solid black;
+            border-radius: 5px;
+            padding: 8px 16px;
+            /* Adjust padding to control the size */
+            width: auto;
+            /* Ensure the width is auto to fit content */
+            min-width: 100px;
+            /* Set a minimum width to prevent it from shrinking too much */
+            text-align: center;
+            /* Center the text inside the button */
+            display: inline-block;
+            /* Ensure it behaves like a button */
+            margin-left: 10px;
+            /* Add some spacing between the logo and the button */
+        }
+
+        .nav-link.login-btn:hover {
+            color: rgb(255, 255, 255);
+            border: 1.5px solid white;
+            transform: translateY(-2px);
+        }
+
+        /* Ensure the button doesn't take full width on small screens */
+        @media (max-width: 991.98px) {
+            .nav-link.login-btn {
+                width: auto;
+                /* Keep the width auto */
+                margin: 5px 0;
+                /* Add some margin for spacing */
+            }
+        }
+
+        /* Hero Section */
+        .hero-section {
+            position: relative;
+            background: linear-gradient(rgba(106, 20, 235, 0.614), rgba(106, 20, 235, 0.608)),
+            url("{% static 'img/welcome.jpg' %}");
+            /* Updated to #6a14eb */
+            background-size: cover;
+            background-position: center;
+            color: #fff;
+            padding: 150px 0;
+            text-align: center;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .hero-section h1 {
+            font-size: 4.3rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            font-family: 'Montserrat', sans-serif;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        .hero-section p {
+            font-size: 1.7rem;
+            margin-bottom: 40px;
+            text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .hero-section .btn {
+            font-size: 1.2rem;
+            padding: 12px 40px;
+            border-radius: 30px;
+            font-weight: bold;
+            background: #ffffff00;
+            /* Updated to #6a14eb */
+            border: 1px solid #370583;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            color: #31007a;
+        }
+
+        .hero-section .btn:hover {
+            background: #6200ff;
+            /* Darker shade for hover */
+            color: white;
+
+        }
+
+        /* About Us Section */
+        .about-section {
+            padding: 80px 0;
+            background: #fff;
+        }
+
+        .about-section h2 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 40px;
+            text-align: center;
+            color: #6a14eb;
+            /* Updated to #6a14eb */
+        }
+
+        .about-section p {
+            font-size: 1.1rem;
+            color: #555;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .about-section img {
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Features Section */
+        .features-section {
+            padding: 80px 0;
+            background: #f8f9fa;
+        }
+
+        .features-section h2 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 40px;
+            text-align: center;
+            color: #6a14eb;
+            /* Updated to #6a14eb */
+        }
+
+        .feature-card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 30px;
+            margin: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+            text-align: center;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .feature-card i {
+            font-size: 3rem;
+            color: #6a14eb;
+            /* Updated to #6a14eb */
+            margin-bottom: 20px;
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .feature-card p {
+            font-size: 1rem;
+            color: #666;
+        }
+
+        /* Call to Action Section */
+        .cta-section {
+            background: #6a14eb;
+            /* Updated to #6a14eb */
+            color: #fff;
+            padding: 100px 0;
+            text-align: center;
+        }
+
+        .cta-section h2 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .cta-section p {
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+        }
+
+        .cta-section .btn {
+            font-size: 1.1rem;
+            padding: 10px 30px;
+            background: #fff;
+            color: #6a14eb;
+            /* Updated to #6a14eb */
+            border: none;
+            border-radius: 30px;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .cta-section .btn:hover {
+            background: #f0f0f0;
+            /* Lighter shade for hover */
+        }
+
+        /* Footer */
+        .footer {
+            background: #6a14eb;
+            /* Updated to #6a14eb */
+            color: #fff;
+            padding: 20px 0;
+            text-align: center;
+        }
+
+        .footer a {
+            color: #ffdd57;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 991.98px) {
+            .hero-section h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero-section p {
+                font-size: 1.2rem;
+            }
+
+            .about-section h2,
+            .features-section h2,
+            .cta-section h2 {
+                font-size: 2rem;
+            }
+
+            .feature-card {
+                margin: 10px 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <!-- Logo -->
+            <a class="navbar-brand" href="{% url 'index' %}">
+                <img src="{% static 'img/logo.png' %}" alt="Chautari Logo" class="logo">
+                <span class="brand-name">Chautari</span>
+            </a>
+
+            <!-- Sign Up Button -->
+            <div class="d-flex">
+                <a class="nav-link login-btn" href="{% url 'login_view' %}">
+                    <i class="fas fa-sign-in-alt"></i>
+                    <span>Sign In</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-content">
+            <h1 id="welcome-text">Welcome to Chautari</h1>
+            <p id="welcome-subtext">Connect, Share, and Grow with a vibrant community.</p>
+            <a href="{% url 'register' %}" class="btn btn-light btn-lg" id="cta-button">Get Started <i
+                    class="fas fa-arrow-right"></i></a>
+        </div>
+    </section>
+
+    <!-- About Us Section -->
+    <section class="about-section">
+        <div class="container">
+            <h2>About Chautari</h2>
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <p>
+                        Chautari is a vibrant online platform designed to bring people together, fostering connections
+                        and enabling meaningful conversations. Whether you're looking to join communities, share ideas,
+                        or participate in events, Chautari provides the perfect space to connect with like-minded
+                        individuals.
+                    </p>
+                    <p>
+                        Our mission is to create a global network where people can share knowledge, collaborate on
+                        projects, and build lasting relationships. With features like real-time chat, community forums,
+                        and event management, Chautari empowers users to grow personally and professionally.
+                    </p>
+                    <p>
+                        Join Chautari today and be a part of a thriving community that values connection, collaboration,
+                        and growth.
+                    </p>
+                </div>
+                <div class="col-md-6">
+                    <img src="{% static 'img/banner.png' %}" alt="About Chautari" class="img-fluid">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section">
+        <div class="container">
+            <h2>Why Choose Chautari?</h2>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <i class="fas fa-users"></i>
+                        <h3>Join Communities</h3>
+                        <p>Connect with like-minded people and share your ideas.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <i class="fas fa-comments"></i>
+                        <h3>Real-Time Chat</h3>
+                        <p>Chat with friends and communities in real-time.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <i class="fas fa-calendar-alt"></i>
+                        <h3>Events & Meetups</h3>
+                        <p>Participate in exciting events and meetups.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action Section -->
+    <section class="cta-section">
+        <div class="container">
+            <h2>Ready to Join?</h2>
+            <p>Sign up now and become a part of the Chautari community.</p>
+            <a href="{% url 'register' %}" class="btn btn-light btn-lg">Sign Up</a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2023 Chautari. All rights reserved. | <a href="#">Privacy Policy</a></p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- GSAP Animations -->
+    <script>
+        gsap.from("#welcome-text", {
+            duration: 1.5,
+            y: -50,
+            opacity: 0,
+            ease: "power3.out",
+            delay: 0.5
+        });
+
+        gsap.from("#welcome-subtext", {
+            duration: 1.5,
+            y: 50,
+            opacity: 0,
+            ease: "power3.out",
+            delay: 1
+        });
+
+        gsap.from("#cta-button", {
+            duration: 1.5,
+            scale: 0.5,
+            opacity: 0,
+            ease: "elastic.out(1, 0.5)",
+            delay: 1.5
+        });
+    </script>
+</body>
+
+</html>

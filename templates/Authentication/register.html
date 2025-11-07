@@ -1,0 +1,549 @@
+<!doctype html>
+{% load static %}
+<html lang="en">
+
+<head>
+  <!-- Required meta tags -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="shortcut icon" href="{% static 'img/favicon.png' %}" type="image/x-icon">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="shortcut icon" href="{%static 'img/logo.png'%}" type="image/x-icon">
+  <title>Chautari - Sign Up</title>
+  <style>
+    /* General Styles */
+    body {
+      font-family: 'Poppins', sans-serif; /* Primary font */
+      background: #f8f9fa;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      opacity: 0;
+      animation: fadeIn 1s ease-in-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    .signup {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      width: 90%;
+      max-width: 900px;
+      margin: 20px;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: slideUp 0.5s ease-in-out 0.5s forwards;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .signup-content {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .signup-form,
+    .signup-image {
+      flex: 1;
+      padding: 40px;
+    }
+
+    .signup-form {
+      background: #fff;
+    }
+
+    .signup-image {
+      background: #6a14eb;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+      text-align: center;
+    }
+
+    .welcome-text {
+      font-family: 'Playfair Display', serif; /* Secondary font for headings */
+      font-size: 54px;
+      font-weight: bold;
+      color: #ffdd57; /* Yellow color for contrast */
+      margin-bottom: 10px;
+      animation: bounce 2s infinite;
+    }
+
+    .welcome-slogan {
+      font-family: 'Poppins', sans-serif; /* Primary font */
+      font-size: 20px;
+      color: #fff;
+      margin-bottom: 20px;
+      font-weight: lighter;
+      opacity: 0.9;
+    }
+
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% {
+        transform: translateY(0);
+      }
+      40% {
+        transform: translateY(-20px);
+      }
+      60% {
+        transform: translateY(-10px);
+      }
+    }
+
+    .signup-image span {
+      font-size: 14px;
+    }
+
+    .signup-image a {
+      color: #ffdd57;
+      text-decoration: none;
+    }
+
+    .signup-image a:hover {
+      text-decoration: underline;
+    }
+
+    .form-title {
+      font-family: 'Playfair Display', serif; /* Secondary font for headings */
+      font-size: 24px;
+      font-weight: bold;
+      margin-bottom: 20px;
+      color: #6a14eb;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 14px;
+      color: #333;
+      margin-bottom: 5px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .form-group input:focus {
+      border-color: #6a14eb;
+      box-shadow: 0 0 5px rgba(106, 20, 235, 0.5);
+      animation: pulse 1s infinite;
+    }
+
+
+    /* Toast container at top-right */
+#toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 1050;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 300px;
+}
+
+/* Each toast */
+.moderation-toast {
+  display: flex;
+  align-items: center;
+  background-color: #6a14eb;
+  color: white;
+  padding: 12px 16px;
+  border-radius: 8px;
+  box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+  transition: opacity 0.5s ease;
+  font-size: 16px;
+}
+
+/* Icon inside toast */
+.toast-icon {
+  margin-right: 10px;
+  font-size: 20px;
+}
+
+/* Message text */
+.toast-message {
+  flex: 1;
+}
+
+/* Different types based on message tags */
+.moderation-toast.success {
+  background-color: #28a745;
+}
+
+.moderation-toast.error {
+  background-color: #dc3545;
+}
+
+.moderation-toast.info {
+  background-color: #17a2b8;
+}
+
+.moderation-toast.warning {
+  background-color: #ffc107;
+  color: #333;
+}
+
+/* Responsive: smaller devices */
+@media (max-width: 600px) {
+  #toast-container {
+    top: 10px;
+    right: 10px;
+    max-width: 90%;
+  }
+
+  .moderation-toast {
+    font-size: 14px;
+    padding: 10px 14px;
+  }
+
+  .toast-icon {
+    font-size: 18px;
+    margin-right: 8px;
+  }
+}
+
+
+    @keyframes pulse {
+      0% {
+        box-shadow: 0 0 5px rgba(106, 20, 235, 0.5);
+      }
+      50% {
+        box-shadow: 0 0 10px rgba(106, 20, 235, 0.8);
+      }
+      100% {
+        box-shadow: 0 0 5px rgba(106, 20, 235, 0.5);
+      }
+    }
+
+    .password-container {
+      position: relative;
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: #6a14eb;
+    }
+
+    .show-password-checkbox {
+      margin: 10px 0 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Poppins', sans-serif; /* Primary font */
+      font-size: 14px;
+    }
+
+    /* Hide the default checkbox */
+    .custom-checkbox {
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border: 2px solid #6a14eb;
+      border-radius: 4px;
+      display: inline-block;
+      position: relative;
+      cursor: pointer;
+      background-color: white;
+      transition: all 0.3s ease-in-out;
+    }
+
+    /* Custom checkmark */
+    .custom-checkbox:checked {
+      background-color: #6a14eb;
+      border-color: #6a14eb;
+    }
+
+    .custom-checkbox:checked::after {
+      content: "\2713";
+      font-size: 14px;
+      font-weight: bold;
+      color: white;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .show-password-checkbox label {
+      cursor: pointer;
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      padding: 10px;
+      margin-top: 20px;
+      background: #6a14eb;
+      border: none;
+      border-radius: 5px;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    button[type="submit"]:hover {
+      background: #5a10d1;
+    }
+
+    .error-message {
+      color: red;
+      font-size: 12px;
+      margin-top: 5px;
+    }
+
+    /* Responsive Styles */
+    @media (max-width: 768px) {
+      .signup-content {
+        flex-direction: column;
+      }
+
+      .signup-form {
+        padding: 20px;
+        margin: 20px;
+      }
+
+      .signup-image {
+        order: -1;
+      }
+
+      .welcome-text {
+        font-size: 36px; /* Smaller font size for mobile */
+      }
+
+      .welcome-slogan {
+        font-size: 16px; /* Smaller font size for mobile */
+      }
+    }
+    .progress-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 30px;
+      padding: 0 20px;
+    }
+
+    .progress-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .progress-step .circle {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background-color: #ddd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #fff;
+      transition: background-color 0.3s;
+    }
+
+    /* .progress-step.active .circle {
+      background-color: #6a14eb;
+    } */
+
+    .progress-step.completed .circle {
+      background-color: #6a14eb;
+    }
+
+    /* .progress-step.completed .circle::after {
+      content: '\2713'; 
+      font-size: 12px;
+    } */
+
+    .progress-step .label {
+      font-size: 12px;
+      color: #555;
+      margin-top: 5px;
+    }
+
+    .progress-line {
+      flex: 1;
+      height: 2px;
+      background-color: #ddd;
+      margin: 0 10px;
+      position: relative;
+    }
+
+    /* .progress-line.completed {
+      background-color: #6a14eb;
+    } */
+  </style>
+</head>
+
+<body>
+  {% if messages %}
+  <div id="toast-container">
+    {% for message in messages %}
+      <div class="moderation-toast {{ message.tags }}">
+        <span class="toast-icon">
+          {% if message.tags == 'success' %}
+            ✅
+          {% elif message.tags == 'error' %}
+            ❌
+          {% elif message.tags == 'info' %}
+            ℹ️
+          {% elif message.tags == 'warning' %}
+            ⚠️
+          {% else %}
+            🔔
+          {% endif %}
+        </span>
+        <span class="toast-message">{{ message }}</span>
+      </div>
+    {% endfor %}
+  </div>
+  
+  <script>
+    // Auto fade out after 4 seconds
+    setTimeout(() => {
+      const toasts = document.querySelectorAll('.moderation-toast');
+      toasts.forEach(toast => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 500); // Remove after fade
+      });
+    }, 4000);
+  </script>
+  {% endif %}
+  
+  <!-- Sign up form -->
+  <section class="signup">
+    <div class="container">
+      <div class="signup-content">
+        <div class="signup-form">
+          <h2 class="form-title">Sign up</h2>
+          <span class="error-message">
+            {% if msg %}
+            {{ msg | safe }}
+            {% endif %}
+          </span>
+          <form method="POST" class="register-form" id="register-form">
+            {% csrf_token %}
+            <div class="form-group">
+              <label for="email"><i class="fas fa-envelope"></i> Email</label>
+              {{ form.email }}
+              {% if form.email.errors %}
+              <span class="error-message">{{ form.email.errors.0 }}</span>
+              {% endif %}
+            </div>
+            <div class="form-group">
+              <label for="phone"><i class="fas fa-phone"></i> Phone</label>
+              {{ form.phone }}
+              {% if form.username.errors %}
+              <span class="error-message">{{ form.phone.errors.0 }}</span>
+              {% endif %}
+            </div>
+            <div class="form-group">
+              <label for="pass"><i class="fas fa-lock"></i> Password</label>
+              <div class="password-container">
+                {{ form.password1 }}
+              </div>
+              {% if form.password1.errors %}
+              <span class="error-message">{{ form.password1.errors.0 }}</span>
+              {% endif %}
+            </div>
+            <div class="form-group" style="margin: 0;">
+              <label for="re-pass"><i class="fas fa-lock"></i> Confirm Password</label>
+              <div class="password-container">
+                {{ form.password2 }}
+              </div>
+              {% if form.password2.errors %}
+              <span class="error-message">{{ form.password2.errors.0 }}</span>
+              {% endif %}
+            </div>
+            <div class="show-password-checkbox">
+              <input type="checkbox" id="show-passwords" class="custom-checkbox" onclick="togglePasswordsVisibility()">
+              <label for="show-passwords">Show Passwords</label>
+            </div>
+            <button type="submit">Next</button>
+          </form>
+           <!-- Progress Bar -->
+           <div class="progress-bar">
+            <div class="progress-step completed">
+              <div class="circle"></div>
+              <div class="label">Register</div>
+            </div>
+            <div class="progress-line completed"></div>
+            <div class="progress-step active">
+              <div class="circle"></div>
+              <div class="label">Verify OTP</div>
+            </div>
+            <div class="progress-line"></div>
+            <div class="progress-step">
+              <div class="circle"></div>
+              <div class="label">Profile</div>
+            </div>
+          </div>
+        </div>
+        <div class="signup-image">
+          <div class="welcome-text">Welcome!</div>
+          <div class="welcome-slogan">Let the journey of connection begins..</div>
+          <span style="margin-top: 100px; font-size: 20px;">Already have an account? <a href="{% url 'login_view' %}">Sign in</a></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Function to toggle password visibility
+    function togglePasswordsVisibility() {
+      const password1 = document.getElementById('id_password1');
+      const password2 = document.getElementById('id_password2');
+      const showPasswordsCheckbox = document.getElementById('show-passwords');
+
+      if (showPasswordsCheckbox.checked) {
+        password1.type = 'text';
+        password2.type = 'text';
+      } else {
+        password1.type = 'password';
+        password2.type = 'password';
+      }
+    }
+  </script>
+</body>
+
+</html>

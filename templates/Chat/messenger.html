@@ -1,0 +1,162 @@
+{% extends '_base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="messenger-app">
+  <!-- Sidebar -->
+  <div class="messenger-sidebar">
+    <div class="sidebar-header">
+      <h2>Messages</h2>
+      <button class="compose-btn" id="new-chat-btn" data-target="group-chat-modal">
+        <i class="fas fa-edit"></i>
+      </button>
+    </div>
+
+    <div class="search-container">
+      <input type="text" placeholder="Search messages..." class="search-input">
+      <i class="fas fa-search search-icon"></i>
+    </div>
+
+    <div class="chat-list-container">
+      <ul id="chat-list" style="padding: 0;">
+        {% for entry in rooms %}
+        <li class="chat-item" data-room-id="{{ entry.room.id }}">
+          <div class="chat-item-avatar">
+            {% if entry.profile_pic %}
+            <img src="{{ entry.profile_pic }}" alt="{{ entry.display_name }}">
+            {% else %}
+            <div class="avatar-placeholder">{{ entry.display_name|first|upper }}</div>
+            {% endif %}
+            <span class="online-indicator {% if entry.is_online %}online{% endif %}"></span>
+          </div>
+          <div class="chat-item-content">
+            <div class="chat-item-header">
+              <strong style="margin-top: 20px;">{{ entry.display_name }}</strong>
+              <span class="chat-time">{{ entry.last_message.timestamp|timesince }} ago</span>
+            </div>
+            <p class="chat-preview">{{ entry.last_message.content|truncatechars:30 }}</p>
+          </div>
+          {% if entry.unread_count > 0 and entry.last_message.sender.id != request.user.id %}
+          <span class="unread-badge" id="badge-{{ entry.room.id }}">{{ entry.unread_count }}</span>
+          {% endif %}        
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <!-- Main Chat Area -->
+  <div class="messenger-main" id="chat-window">
+    <div class="empty-chat-state">
+      <div class="empty-icon">
+        <i class="fas fa-comments"></i>
+      </div>
+      <h3>Select a conversation</h3>
+      <p>Choose an existing chat or start a new one</p>
+    </div>
+  </div>
+</div>
+
+<!-- Group Chat Modal -->
+<div id="group-chat-modal" class="modal-container" style="display: none;">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 class="modal-title">Create Group Chat</h3>
+      <button id="group-chat-close-btn" class="modal-close-btn">&times;</button>
+    </div>
+
+    <form id="group-chat-form" method="post" action="{% url 'create_group_chat' %}">
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="gc-group-name" class="form-label">Group Name</label>
+        <input type="text" id="gc-group-name" name="name" class="form-input" placeholder="Enter group name" required>
+      </div>
+
+      <div class="form-group">
+        <label for="gc-user-search" class="form-label">Add Members</label>
+        <input type="text" id="gc-user-search" class="form-input search-input" placeholder="Search users...">
+      </div>
+
+      <div class="user-select-container" id="gc-user-list">
+        {% for user in all_users %}
+        <div class="user-option" data-name="{{ user.profile.full_name|lower }}">
+          <label>
+            <input type="checkbox" name="users" value="{{ user.id }}">
+            {{ user.profile.full_name }}
+          </label>
+        </div>        
+        {% endfor %}
+      </div>
+
+      <div id="gc-selected-users" class="selected-users-container"></div>
+
+      <div class="form-actions">
+        <button type="button" id="gc-cancel-btn" class="btn btn-secondary">Cancel</button>
+        <button type="submit" class="btn btn-primary">Create Group</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+<!-- Incoming Call Modal -->
+<div id="incoming-call-modal" class="modal-container" style="display: none;">
+  <div class="modal-content" style="text-align: center;">
+    <h3 id="caller-name-text">Someone is calling...</h3>
+    <div style="margin-top: 20px;">
+      <button id="accept-call-btn" class="btn btn-success" style="margin-right: 10px;">
+        <i class="fas fa-phone"></i> Accept
+      </button>
+      <button id="decline-call-btn" class="btn btn-danger">
+        <i class="fas fa-phone-slash"></i> Decline
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Missed Call Modal -->
+<div id="missed-call-modal" class="modal-container" style="display: none;">
+  <div class="modal-content" style="text-align: center;">
+    <h3 id="missed-caller-name">Missed call</h3>
+    <button id="callback-btn" class="btn btn-primary mt-3">
+      <i class="fas fa-phone"></i> Call Back
+    </button>
+    <button class="btn btn-secondary" onclick="document.getElementById('missed-call-modal').style.display='none'">
+        Close
+      </button>
+  </div>
+</div>
+
+
+<style>
+.modal-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.65);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.modal-content {
+  background: #fff;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+</style>
+
+
+<script src="https://download.agora.io/sdk/release/AgoraRTC_N.js"></script>
+<script>
+  window.currentUserId = "{{ request.user.id }}";
+  window.currentUserName = "{{ request.user.profile.full_name|escapejs }}";
+</script>
+<script src="{% static 'js/global_socket.js' %}"></script>
+<script src="{% static 'js/messenger.js' %}"></script>
+
+
+{% endblock %}

@@ -1,0 +1,378 @@
+<div class="active-chat">
+  <!-- Chat Header -->
+  <div class="chat-header">
+    <div class="header-left">
+      <a href="#" class="back-button mobile-only">
+        <i class="fas fa-arrow-left"></i>
+      </a>
+      <div class="user-avatar">
+        {% if room.is_group %}
+        <div class="avatar-placeholder">{{ group_name|first|upper }}</div>
+        {% else %}
+        {% if other_user.profile.profile_pic %}
+        <img src="{{ other_user.profile.profile_pic.url }}" alt="{{ other_user.profile.full_name }}">
+        {% else %}
+        <div class="avatar-placeholder">{{ other_user.profile.full_name|first|upper }}</div>
+        {% endif %}
+        {% endif %}
+        <span class="online-indicator {% if other_user.profile.is_online %}online{% endif %}"></span>
+      </div>
+      <div class="user-info">
+        <h3 style="margin-top: 20px;">
+          {% if room.is_group %}
+          {{ group_name }}
+          {% else %}
+          {{ other_user.profile.full_name }}
+          {% endif %}
+        </h3>
+        <p id="typing-indicator"></p>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="header-action-btn" id="voice-call-btn">
+        <i class="fas fa-phone"></i>
+      </button>
+      <button class="header-action-btn" id="chat-menu-btn">
+        <i class="fas fa-ellipsis-v"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Media Viewer Modal -->
+  <div id="media-viewer-modal" class="media-viewer-modal">
+    <div class="media-viewer-content">
+      <button id="close-media-viewer" class="close-media-viewer">
+        <i class="fas fa-times"></i>
+      </button>
+      <div class="media-container">
+        <img id="full-size-image" src="" alt="Full size image" style="display: none;">
+        <video id="full-size-video" controls style="display: none;"></video>
+      </div>
+    </div>
+  </div>
+
+  <!-- Read Users Modal -->
+  <div id="read-users-modal" class="read-users-modal">
+    <div class="modal-content">
+      <h3>Seen By</h3>
+      <ul id="read-users-list"></ul>
+      <button id="close-read-users-modal">Close</button>
+    </div>
+  </div>
+
+  <!-- Chat Options Dropdown -->
+  <div class="chat-options-dropdown" id="chat-options-dropdown">
+    {% if not room.is_group %}
+    <div class="dropdown-item" id="view-profile-btn">
+      <i class="fas fa-user"></i>
+      <span>View Profile</span>
+    </div>
+    {% else %}
+    <div class="dropdown-item" id="members-list-btn">
+      <i class="fas fa-users"></i>
+      <span>Members List</span>
+    </div>
+    <div class="dropdown-item" id="change-group-name-btn">
+      <i class="fas fa-edit"></i>
+      <span>Change Group Name</span>
+    </div>
+    <div class="dropdown-item" id="change-group-avatar-btn">
+      <i class="fas fa-camera"></i>
+      <span>Change Group Avatar</span>
+    </div>
+    <div class="dropdown-item" id="leave-group-btn">
+      <i class="fas fa-sign-out-alt"></i>
+      <span>Leave Group</span>
+    </div>
+    {% endif %}
+    <div class="dropdown-item" id="delete-chat-btn">
+      <i class="fas fa-trash"></i>
+      <span>Delete Chat</span>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="confirmation-modal" id="confirmation-modal">
+    <div class="modal-content">
+      <h3 id="modal-title">Confirm Action</h3>
+      <p id="modal-message">Are you sure you want to perform this action?</p>
+      <div class="modal-buttons">
+        <button id="modal-cancel-btn">Cancel</button>
+        <button id="modal-confirm-btn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Group Name Change Modal -->
+  <div class="group-name-modal" id="group-name-modal">
+    <div class="modal-content">
+      <h3>Change Group Name</h3>
+      <input type="text" id="new-group-name" placeholder="Enter new group name" value="{{ group_name }}">
+      <div class="modal-buttons">
+        <button id="group-name-cancel-btn">Cancel</button>
+        <button id="group-name-save-btn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Messages Container -->
+  <div class="messages-container">
+    <div class="messages-scroll" id="chat-box">
+      {% for msg in messages %}
+      <div
+        class="message {% if msg.sender == request.user %}sent{% else %}received{% endif %} {% if msg.is_deleted_for_everyone %}deleted{% endif %}"
+        data-msg-id="{{ msg.id }}">
+        {% if not msg.sender == request.user %}
+        <div class="message-sender-info">
+          {% if room.is_group %}
+          <a href="{% url 'view_profile' msg.sender.id %}" class="sender-avatar">
+            {% if msg.sender.profile.profile_pic %}
+            <img src="{{ msg.sender.profile.profile_pic.url }}">
+            {% else %}
+            <div class="avatar-placeholder small">{{ msg.sender.profile.full_name|first|upper }}</div>
+            {% endif %}
+          </a>
+          <span class="sender-name">{{ msg.sender.profile.full_name }}</span>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="message-content">
+          {% if msg.is_deleted_for_everyone %}
+          <em class="deleted-placeholder">{{ msg.deleted_by.profile.full_name }} removed this message</em>
+          {% elif msg.message_type == "call_log" %}
+          <div class="call-log">
+            <i class="fas fa-phone-alt"></i>
+            {% if msg.call_status == "missed" %}
+            <span style="color: red;">Missed call</span>
+            {% elif msg.call_status == "answered" %}
+            Call ended – {{ msg.call_duration|timesince:"0" }}
+            {% elif msg.call_status == "cancelled" %}
+            Call canceled before pickup
+            {% elif msg.call_status == "declined" %}
+            Call declined
+            {% endif %}
+          </div>
+          {% elif msg.message_type == "media" %}
+          <div class="media-msg">
+            {% if msg.media.url|lower|slice:"-4:" == ".mp4" %}
+            <video controls width="250" class="chat-media" data-src="{{ msg.media.url }}" data-type="video">
+              <source src="{{ msg.media.url }}" type="video/mp4">
+            </video>
+            {% else %}
+            <img src="{{ msg.media.url }}" alt="Image" class="chat-media" data-src="{{ msg.media.url }}" data-type="image">
+            {% endif %}
+          </div>
+          {% else %}
+          <span class="chat-text">{{ msg.content }}</span>
+          {% endif %}
+
+          <div class="message-meta">
+            <span class="message-time">{{ msg.timestamp|time }}</span>
+
+            {% if msg.sender == request.user and not msg.is_deleted_for_everyone %}
+            <div class="msg-actions">
+              <i class="fas fa-ellipsis-v action-toggle"></i>
+              <div class="dropdown-menu">
+                <div class="action-item" onclick="replyMessage('{{ msg.id }}')">Reply</div>
+                <div class="action-item" onclick="deleteForMe('{{ msg.id }}')">Delete for Me</div>
+                <div class="action-item" onclick="deleteForEveryone('{{ msg.id }}')">Delete for Everyone</div>
+              </div>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+
+      <!-- Loader must be inside the scrollable box -->
+      <div id="scroll-loader" class="message-loader">
+        <div class="loader-spinner"></div>
+        <span>Loading older messages</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Message Input -->
+  <div class="message-input-container">
+    <button class="input-action-btn">
+      <i class="fas fa-plus"></i>
+    </button>
+    <div class="input-wrapper">
+      <input type="text" id="message-input" placeholder="Type a message..." />
+      <button class="emoji-btn">
+        <i class="far fa-smile"></i>
+      </button>
+    </div>
+    <form id="upload-form" enctype="multipart/form-data" method="POST">
+      {% csrf_token %}
+      <input type="file" name="media" id="media-input" accept="image/*,video/mp4" style="display:none;">
+      <button type="button" class="input-action-btn" onclick="document.getElementById('media-input').click();">
+        <i class="fas fa-paperclip"></i>
+      </button>
+    </form>
+    <button id="send-btn" class="send-btn">
+      <i class="fas fa-paper-plane"></i>
+    </button>
+  </div>
+</div>
+
+<style>
+  /* Media Viewer Modal Styles */
+  .media-viewer-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.9);
+    z-index: 10;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .media-viewer-content {
+    position: relative;
+    width: 90%;
+    max-width: 900px;
+    height: 80%;
+    background-color: #000;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .close-media-viewer {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: white;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    font-size: 20px;
+    cursor: pointer;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .close-media-viewer:hover {
+    background: rgba(255, 255, 255, 0.3);
+  }
+
+  .media-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  #full-size-image, #full-size-video {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  /* Media Message Styles */
+  .media-msg {
+    margin: 5px 0;
+  }
+
+  .chat-media {
+    max-width: 240px;
+    max-height: 240px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+
+  .chat-media:hover {
+    transform: scale(1.02);
+  }
+
+  .chat-media[data-type="video"] {
+    background-color: #000;
+  }
+
+  /* Message Actions */
+  .message .msg-actions {
+    position: relative;
+    display: inline-block;
+  }
+
+  .message {
+  position: relative;
+  overflow: visible !important;
+  z-index: 0; /* create a stacking context */
+  }
+  .message .msg-actions .action-toggle {
+    cursor: pointer;
+    font-size: 14px;
+    padding-left: 6px;
+    opacity: 0.6;
+  }
+
+  .message .msg-actions .dropdown-menu {
+    position: absolute;
+    right: 0;
+    top: 18px;
+    background: #fff;
+    border: 1px solid #ccc;
+    z-index: 99999 !important;
+    display: none;
+    min-width: 130px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    border-radius: 6px;
+  }
+
+  .message .msg-actions .dropdown-menu.show {
+    display: block;
+  }
+
+  .message .msg-actions .action-item {
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 14px;
+    color: #333;
+  }
+
+  .message .msg-actions .action-item:hover {
+    background-color: #f5f5f5;
+  }
+
+  /* Call Log Styles */
+  .call-log {
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+    gap: 6px;
+    opacity: 0.8;
+  }
+
+  /* Deleted Message Styles */
+  .deleted-placeholder {
+    font-style: italic;
+    color: #999;
+    font-size: 14px;
+  }
+
+  /* Responsive Adjustments */
+  @media (max-width: 768px) {
+    .chat-media {
+      max-width: 190px;
+      max-height: 180px;
+    }
+    
+    .media-viewer-content {
+      width: 100%;
+      height: 80%;
+      border-radius: 0;
+    }
+  }
+</style>
+

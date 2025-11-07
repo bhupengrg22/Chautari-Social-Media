@@ -1,0 +1,392 @@
+{% extends '_base.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block content %}
+
+<style>
+    @keyframes fadeInOut {
+      0% { opacity: 0; transform: translateY(20px); }
+      10% { opacity: 1; transform: translateY(0); }
+      90% { opacity: 1; }
+      100% { opacity: 0; transform: translateY(20px); }
+    }
+    
+    .empty-feed-message {
+        text-align: center;
+        padding: 40px 20px;
+        border-radius: 12px;
+        background-color: #f8f9fa;
+        margin: 20px auto;
+        max-width: 500px;
+    }
+    
+    .empty-feed-icon {
+        font-size: 60px;
+        color: #6c757d;
+        margin-bottom: 20px;
+    }
+    
+    .empty-feed-message h4 {
+        color: #343a40;
+        margin-bottom: 15px;
+    }
+    
+    .empty-feed-message p {
+        color: #6c757d;
+        margin-bottom: 20px;
+    }
+    
+    .explore-link {
+        color: #0d6efd;
+        text-decoration: none;
+        font-weight: 500;
+    }
+    
+    .explore-link:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<section class="feed-section">
+    <!-- Left Sidebar -->
+    <aside class="sidebar-left">
+        <div class="sidebar-widget animate-fade-in-up delay-1">
+            <h3 class="widget-title"><i class="fas fa-bolt"></i> Shortcuts</h3>
+            <ul class="list-unstyled">
+                <li class="trending-item">
+                    <i class="fas fa-users me-2 text-primary"></i>
+                    <span>Groups</span>
+                </li>
+                <li class="trending-item">
+                    <i class="fas fa-calendar-alt me-2 text-success"></i>
+                    <span>Events</span>
+                </li>
+                <li class="trending-item">
+                    <i class="fas fa-bookmark me-2 text-warning"></i>
+                    <span>Saved Posts</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="sidebar-widget animate-fade-in-up delay-3">
+            <h3 class="widget-title"><i class="fas fa-calendar-check"></i> Upcoming Events</h3>
+            <div class="event-item p-3 mb-2 bg-light rounded">
+                <div class="fw-bold">Design Conference 2023</div>
+                <small class="text-muted">Oct 15-17 • San Francisco</small>
+                <button class="btn btn-sm btn-outline-primary mt-2 w-100">RSVP</button>
+            </div>
+            <div class="event-item p-3 bg-light rounded">
+                <div class="fw-bold">Tech Meetup</div>
+                <small class="text-muted">Nov 5 • Virtual</small>
+                <button class="btn btn-sm btn-outline-primary mt-2 w-100">RSVP</button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Feed -->
+    <div class="feed-container"  style="margin: 70px 0;">
+        {% if post_details %}
+            <!-- Posts Feed -->
+            {% for post_detail in post_details %}
+            <div class="post_card animate-fade-in-up delay-{{ forloop.counter|add:"1" }}">
+                <!-- Card Header -->
+                <div class="card-header">
+                    <div class="d-flex align-items-center">
+                        <a href="{% if post_detail.post.user == user %}{% url 'view_profile' user.id %}{% else %}{% url 'view_profile' post_detail.post.user.id %}{% endif %}">
+                            <img src="{% if post_detail.profile_pic %}{{ post_detail.profile_pic }}{% else %}{% static 'img/default_profile.png' %}{% endif %}"
+                                 alt="Profile Picture" class="profile-pic">
+                        </a>
+                        <div class="user-info">
+                            <span class="username">{{ post_detail.full_name }}</span>
+                            <span class="post-date">{{ post_detail.post.created_at|timesince }} ago</span>
+                            <span class="post-circle">
+                                <a href="{% url 'circle_detail' post_detail.circle.id %}" class="text-decoration-none text-muted">
+                                    <i class="fas fa-users me-1"></i> {{ post_detail.circle.name }}
+                                </a>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="dropdown post-options-dropdown">
+                        <button class="btn" type="button" id="postOptionsDropdown-{{ post_detail.post.id }}" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-ellipsis-v text-muted"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="postOptionsDropdown-{{ post_detail.post.id }}">
+                            <li>
+                                <a class="dropdown-item" href="{% url 'view_post' post_detail.post.id %}">
+                                    <i class="fas fa-eye me-2 text-primary"></i> View Post
+                                </a>
+                            </li>
+                            {% if request.user != post_detail.post.user %}
+                            <li>
+                                <button class="dropdown-item report-post-btn" data-post-id="{{ post_detail.post.id }}">
+                                    <i class="fas fa-flag text-warning me-2"></i> Report
+                                </button>
+                            </li>
+                            {% endif %}
+                            <li>
+                                <button class="dropdown-item">
+                                    <i class="fas fa-eye-slash me-2 text-secondary"></i> Hide Post
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Card Caption -->
+                <div class="card-caption">
+                    <p>{{ post_detail.post.content }}</p>
+                </div>
+
+                <!-- Card Image -->
+                {% if post_detail.post.media_files.all %}
+                <div class="card-image">
+                    <div class="post-media-carousel" id="carousel-{{ post_detail.post.id }}">
+                        {% for media in post_detail.post.media_files.all %}
+                        <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                            {% if media.file.url|is_video %}
+                            <video controls class="post-media"
+                                style="width: 100%; max-height: 400px; height: auto; object-fit: contain; border-radius: 12px;">
+                                <source src="{{ media.file.url }}" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                            {% else %}
+                                <a href="{% url 'view_post' post_detail.post.id %}">
+                                    <img src="{{ media.file.url }}" alt="Post Media" class="post-media">
+                                </a>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                        
+                        {% if post_detail.post.media_files.all|length > 1 %}
+                        <div class="carousel-controls">
+                            <button class="carousel-prev" onclick="prevSlide('carousel-{{ post_detail.post.id }}')">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <button class="carousel-next" onclick="nextSlide('carousel-{{ post_detail.post.id }}')">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                            
+                            <div class="carousel-indicators">
+                                {% for media in post_detail.post.media_files.all %}
+                                <span class="indicator {% if forloop.first %}active{% endif %}" 
+                                      onclick="goToSlide('carousel-{{ post_detail.post.id }}', '{{ forloop.counter0 }}')"></span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Card Actions -->
+                <div class="card-actions">
+                    <button class="like-btn" data-post-id="{{ post_detail.post.id }}">
+                        {% if post_detail.post|has_liked:request.user %}
+                            <i class="fas fa-heart text-danger"></i>
+                        {% else %}
+                            <i class="far fa-heart"></i>
+                        {% endif %}
+                        
+                        {% if post_detail.likers %}
+                            <a href="#" class="like-modal-trigger"
+                               data-post-id="{{ post_detail.post.id }}"
+                               data-bs-toggle="modal"
+                               data-bs-target="#likeModal-{{ post_detail.post.id }}">
+                                <span>
+                                    {% if post_detail.likers|length > 1 %}
+                                        {{ post_detail.likers.0.full_name }} and {{ post_detail.likers|length|add:"-1" }} others
+                                    {% else %}
+                                        {{ post_detail.likers.0.full_name }}
+                                    {% endif %}
+                                </span>
+                            </a>
+                        {% else %}
+                            <span class="like-count">
+                                {{ post_detail.like_count }}
+                            </span>
+                        {% endif %}
+                    </button>
+                    
+                    <button onclick="toggleCommentForm(this)" class="comment-btn" data-post-id="{{ post_detail.post.id }}">
+                        <i class="far fa-comment"></i>
+                        <span class="comment-count">{{ post_detail.comment_count }}</span>
+                    </button>
+                </div>
+
+                <!-- Comment Form -->
+                <div class="comment-form hidden">
+                    <input type="text" placeholder="Write a comment..." 
+                           id="commentInput-{{ post_detail.post.id }}">
+                    <button type="submit" class="submit-comment" data-post-id="{{ post_detail.post.id }}">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <!-- Empty Feed Message -->
+            <div class="empty-feed-message animate-fade-in-up">
+                <div class="empty-feed-icon">
+                    <i class="fas fa-users-slash"></i>
+                </div>
+                <h4>No posts to show</h4>
+                <p>You haven't joined any circles yet. To see posts, join a circle.</p>
+                <a href="{% url 'explore_circles' %}" class="explore-link">
+                    Explore Circles <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Right Sidebar -->
+    <aside class="sidebar-right">
+        <!-- My Communities Section -->
+        <div class="sidebar-widget animate-fade-in-up delay-1">
+            <h3 class="widget-title"><i class="fas fa-users"></i> My Chautari Circles</h3>
+            <ul class="list-unstyled">
+                {% if joined_circles %}
+                    {% for membership in joined_circles|slice:":3" %}
+                        <a href="{% url 'circle_detail' membership.circle.id %}" style="text-decoration: none;">
+                            <li class="community-item">
+                                <img src="{% if membership.circle.cover_image %}{{ membership.circle.cover_image.url }}{% else %}{% static 'img/default_circle.png' %}{% endif %}" 
+                                     class="community-avatar">
+                                <div class="community-info">
+                                    <span class="community-name">{{ membership.circle.name }}</span>
+                                    <span class="community-members">{{ membership.circle.memberships.count }} members</span>
+                                </div>
+                                <i class="fas fa-ellipsis-h community-options"></i>
+                            </li>
+                        </a>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted small">You're not part of any Circle yet.</p>
+                {% endif %}
+            </ul>
+        
+            <a href="{% url 'my_circles' %}" class="see-all-link">See all your Chautari Circles</a>
+        </div>
+        
+        <!-- Suggested Communities Section -->
+        <div class="sidebar-widget animate-fade-in-up delay-2">
+            <h3 class="widget-title"><i class="fas fa-compass"></i> Suggested for You</h3>
+            <ul class="list-unstyled">
+                {% if suggested_circles %}
+                    {% for circle in suggested_circles %}
+                    <li class="community-item">
+                        <img src="{% if circle.cover_image %}{{ circle.cover_image.url }}{% else %}{% static 'img/default_circle.png' %}{% endif %}" class="community-avatar">
+                        <div class="community-info">
+                            <span class="community-name">{{ circle.name }}</span>
+                            <span class="community-members">{{ circle.memberships.count }} members</span>
+                        </div>
+                        <a href="{% url 'circle_detail' circle.id %}" class="btn btn-sm btn-outline-primary">View</a>
+                    </li>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No circles to suggest right now.</p>
+                {% endif %}
+            </ul>
+        
+            <a href="{% url 'explore_circles' %}" class="see-all-link">Discover more communities</a>
+        </div>
+    </aside>
+</section>
+
+<!-- Like List Modals -->
+{% for post_detail in post_details %}
+<div class="modal fade" id="likeModal-{{ post_detail.post.id }}" tabindex="-1"
+     aria-labelledby="likeModalLabel-{{ post_detail.post.id }}" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-center" style="border-radius: 10px;">
+            <div class="modal-header border-0">
+                <h5 class="modal-title w-100" id="likeModalLabel-{{ post_detail.post.id }}">
+                    People who liked this post
+                </h5>
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="list-unstyled">
+                    {% for liker in post_detail.likers %}
+                        <li style="font-size: 18px; font-weight: 500; margin-bottom: 5px;">
+                            {{ liker.full_name }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<!-- Report Post Modal -->
+<div class="modal fade" id="reportPostModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content p-3">
+            <h5 class="modal-title">Report Post</h5>
+            <input type="hidden" id="reportPostId">
+            <textarea id="reportReason" class="form-control mt-3" rows="4" placeholder="Describe the issue..."></textarea>
+            <div class="text-end mt-3">
+                <button class="btn btn-secondary me-2" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-danger" id="submitReportBtn">Submit Report</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript -->
+<script>
+    function toggleCommentForm(button) {
+        let form = button.closest('.post_card').querySelector('.comment-form');
+        form.classList.toggle('hidden');
+    }
+
+    document.querySelectorAll('.report-post-btn').forEach(button => {
+        button.addEventListener('click', () => {
+            const postId = button.dataset.postId;
+            document.getElementById('reportPostId').value = postId;
+            const reportModal = new bootstrap.Modal(document.getElementById('reportPostModal'));
+            reportModal.show();
+        });
+    });
+
+    document.getElementById('submitReportBtn').addEventListener('click', () => {
+        const postId = document.getElementById('reportPostId').value;
+        const reason = document.getElementById('reportReason').value;
+
+        fetch("{% url 'report_post' %}", {
+            method: "POST",
+            headers: {
+                "X-CSRFToken": getCookie('csrftoken'),
+                "X-Requested-With": "XMLHttpRequest",
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: `post_id=${postId}&reason=${encodeURIComponent(reason)}`
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                alert("Report submitted.");
+                location.reload();
+            } else {
+                alert("Error: " + data.error);
+            }
+        });
+    });
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== "") {
+            const cookies = document.cookie.split(';');
+            for (let cookie of cookies) {
+                cookie = cookie.trim();
+                if (cookie.substring(0, name.length + 1) === (name + "=")) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+</script>
+{% endblock %}

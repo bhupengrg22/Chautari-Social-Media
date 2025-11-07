@@ -1,0 +1,324 @@
+{% extends "_base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid py-4" style="margin: 70px 0;">
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-10 col-xl-8">
+      <!-- Page Header -->
+      <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+          <h2 class="mb-1">
+            <i class="fas fa-shield-alt text-primary me-2"></i>Moderation History
+          </h2>
+          <p class="text-muted mb-0">Your complete moderation record in this circle</p>
+        </div>
+        <div class="badge bg-primary rounded-pill px-3 py-2">
+          <i class="fas fa-users me-1"></i> {{ circle.name }}
+        </div>
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="row g-4 mb-5">
+        <div class="col-md-6 col-lg-3">
+          <div class="card border-start border-3 border-warning shadow-sm h-100">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 class="text-uppercase text-muted small mb-2">Warnings</h6>
+                  <h3 class="mb-0">{{ warnings|length }}</h3>
+                </div>
+                <div class="bg-warning bg-opacity-10 p-3 rounded">
+                  <i class="fas fa-exclamation-triangle text-warning fa-lg"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+          <div class="card border-start border-3 border-danger shadow-sm h-100">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 class="text-uppercase text-muted small mb-2">Flagged Posts</h6>
+                  <h3 class="mb-0">{{ flagged_posts|length }}</h3>
+                </div>
+                <div class="bg-danger bg-opacity-10 p-3 rounded">
+                  <i class="fas fa-flag text-danger fa-lg"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+          <div class="card border-start border-3 border-primary shadow-sm h-100">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 class="text-uppercase text-muted small mb-2">Reports Made</h6>
+                  <h3 class="mb-0">{{ reports_made|length }}</h3>
+                </div>
+                <div class="bg-primary bg-opacity-10 p-3 rounded">
+                  <i class="fas fa-bullhorn text-primary fa-lg"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+          <div class="card border-start border-3 border-secondary shadow-sm h-100">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 class="text-uppercase text-muted small mb-2">Reports Received</h6>
+                  <h3 class="mb-0">{{ reports_received|length }}</h3>
+                </div>
+                <div class="bg-secondary bg-opacity-10 p-3 rounded">
+                  <i class="fas fa-user-shield text-secondary fa-lg"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Warnings Section -->
+      <div class="card mb-5 shadow-sm">
+        <div class="card-header bg-warning bg-opacity-10 d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">
+            <i class="fas fa-exclamation-triangle text-warning me-2"></i>Warnings
+          </h5>
+          <span class="badge bg-warning rounded-pill">{{ warnings|length }}</span>
+        </div>
+        <div class="card-body p-0">
+          {% if warnings %}
+          <div class="list-group list-group-flush">
+            {% for warn in warnings %}
+            <div class="list-group-item border-0 py-3">
+              <div class="d-flex justify-content-between align-items-start">
+                <div class="flex-grow-1 me-3">
+                  <p class="mb-1">{{ warn.message }}</p>
+                  <small class="text-muted">
+                    <i class="far fa-clock me-1"></i>{{ warn.created_at|date:"M d, Y H:i A" }}
+                  </small>
+                </div>
+                <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="tooltip" title="Warning details">
+                  <i class="fas fa-info-circle"></i>
+                </button>
+              </div>
+            </div>
+            {% if not forloop.last %}<hr class="m-0">{% endif %}
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="text-center py-5">
+            <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+            <h5 class="text-muted">No warnings received</h5>
+            <p class="text-muted small">You're following all community guidelines</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Flagged Posts Section -->
+      <div class="card mb-5 shadow-sm">
+        <div class="card-header bg-danger bg-opacity-10 d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">
+            <i class="fas fa-flag text-danger me-2"></i>Flagged Posts
+          </h5>
+          <span class="badge bg-danger rounded-pill">{{ flagged_posts|length }}</span>
+        </div>
+        <div class="card-body p-0">
+          {% if flagged_posts %}
+          <div class="list-group list-group-flush">
+            {% for flag in flagged_posts %}
+            <div class="list-group-item border-0 py-3">
+              <div class="d-flex justify-content-between align-items-start">
+                <div class="flex-grow-1 me-3">
+                  <div class="d-flex align-items-center mb-2">
+                    <span class="badge bg-danger me-2">{{ flag.reason|title }}</span>
+                    <small class="text-muted">
+                      <i class="far fa-clock me-1"></i>{{ flag.created_at|date:"M d, Y H:i A" }}
+                    </small>
+                  </div>
+                  <p class="mb-0 small">Post ID: #{{ flag.post.id }}</p>
+                </div>
+                <div class="btn-group">
+                  <a href="#" class="btn btn-sm btn-outline-primary" data-bs-toggle="tooltip" title="View post">
+                    <i class="fas fa-eye"></i>
+                  </a>
+                  <a href="#" class="btn btn-sm btn-outline-secondary" data-bs-toggle="tooltip" title="Appeal">
+                    <i class="fas fa-gavel"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+            {% if not forloop.last %}<hr class="m-0">{% endif %}
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="text-center py-5">
+            <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+            <h5 class="text-muted">No flagged posts</h5>
+            <p class="text-muted small">Your posts comply with community standards</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Reports Made Section -->
+      <div class="card mb-5 shadow-sm">
+        <div class="card-header bg-primary bg-opacity-10 d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">
+            <i class="fas fa-bullhorn text-primary me-2"></i>Reports You Made
+          </h5>
+          <span class="badge bg-primary rounded-pill">{{ reports_made|length }}</span>
+        </div>
+        <div class="card-body p-0">
+          {% if reports_made %}
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead class="bg-light">
+                <tr>
+                  <th>Post ID</th>
+                  <th>Reason</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for report in reports_made %}
+                <tr>
+                  <td>#{{ report.post.id }}</td>
+                  <td>{{ report.reason|title }}</td>
+                  <td>{{ report.created_at|date:"M d, Y" }}</td>
+                  <td>
+                    <span class="badge bg-{% if report.resolved %}success{% else %}warning{% endif %}">
+                      {% if report.resolved %}Resolved{% else %}Pending{% endif %}
+                    </span>
+                  </td>
+                  <td>
+                    <a href="#" class="btn btn-sm btn-outline-primary" data-bs-toggle="tooltip" title="View">
+                      <i class="fas fa-eye"></i>
+                    </a>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="text-center py-5">
+            <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+            <h5 class="text-muted">No reports made</h5>
+            <p class="text-muted small">You haven't reported any content in this circle</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Reports Received Section -->
+      <div class="card shadow-sm">
+        <div class="card-header bg-secondary bg-opacity-10 d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">
+            <i class="fas fa-user-shield text-secondary me-2"></i>Reports Against You
+          </h5>
+          <span class="badge bg-secondary rounded-pill">{{ reports_received|length }}</span>
+        </div>
+        <div class="card-body p-0">
+          {% if reports_received %}
+          <div class="list-group list-group-flush">
+            {% for report in reports_received %}
+            <div class="list-group-item border-0 py-3">
+              <div class="d-flex justify-content-between align-items-start">
+                <div class="flex-grow-1 me-3">
+                  <div class="d-flex flex-wrap align-items-center mb-2 gap-2">
+                    <span class="badge bg-secondary">{{ report.reason|title }}</span>
+                    <small class="text-muted">
+                      <i class="far fa-clock me-1"></i>{{ report.created_at|date:"M d, Y H:i A" }}
+                    </small>
+                  </div>
+                  <div class="d-flex align-items-center">
+                    <img src="{{ report.reported_by.profile.profile_pic.url|default:'/static/img/default_profile.png' }}" 
+                         class="rounded-circle me-2" width="24" height="24">
+                    <small>Reported by {{ report.reported_by.profile.full_name }}</small>
+                  </div>
+                </div>
+                <div class="btn-group">
+                  <a href="{%url 'view_post' report.post.id%}" class="btn btn-sm btn-outline-primary" data-bs-toggle="tooltip" title="View post">
+                    <i class="fas fa-eye"></i>
+                  </a>
+                  <a href="#" class="btn btn-sm btn-outline-danger" data-bs-toggle="tooltip" title="Appeal">
+                    <i class="fas fa-comment-alt"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+            {% if not forloop.last %}<hr class="m-0">{% endif %}
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="text-center py-5">
+            <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+            <h5 class="text-muted">No reports against you</h5>
+            <p class="text-muted small">Your content follows community guidelines</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .card {
+    border: none;
+    border-radius: 10px;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  
+  .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+  }
+  
+  .card-header {
+    font-weight: 600;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+  }
+  
+  .list-group-item {
+    transition: background-color 0.2s ease;
+  }
+  
+  .list-group-item:hover {
+    background-color: rgba(0,0,0,0.02);
+  }
+  
+  .badge {
+    font-weight: 500;
+    padding: 0.35em 0.65em;
+  }
+  
+  @media (max-width: 767.98px) {
+    .card {
+      margin-bottom: 1.5rem;
+    }
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Initialize tooltips
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+      return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+  });
+</script>
+{% endblock %}

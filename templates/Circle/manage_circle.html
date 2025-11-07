@@ -1,0 +1,1169 @@
+{% extends '_base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+  :root {
+    /* Light Theme Variables (Default) */
+    --primary-color: #6a14eb;
+    --primary-hover: #4a0d9b;
+    --success-color: #198754;
+    --danger-color: #dc3545;
+    --warning-color: #ffc107;
+    --info-color: #0dcaf0;
+    --light-bg: #f8f9fa;
+    --dark-bg: #212529;
+    --text-color: #333;
+    --muted-text: #6c757d;
+    --card-bg: white;
+    --border-color: rgba(0, 0, 0, 0.05);
+    --empty-state-icon: #e9ecef;
+    --search-bg: white;
+    --search-border: #dee2e6;
+    --search-text: #495057;
+    --stat-badge-bg: #f8f9fa;
+    --hover-bg: rgba(106, 20, 235, 0.02);
+    --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    --section-spacing: 2rem;
+    --transition-speed: 0.3s;
+  }
+
+  /* Dark Theme Variables */
+  [data-theme="dark"] {
+    --primary-color: #8a63f2;
+    --primary-hover: #6a44d2;
+    --text-color: #e0e0e0;
+    --muted-text: #a0a0a0;
+    --card-bg: #1e1e1e;
+    --border-color: #333;
+    --empty-state-icon: #333;
+    --search-bg: #2d2d2d;
+    --search-border: #444;
+    --search-text: #e0e0e0;
+    --stat-badge-bg: #2d2d2d;
+    --hover-bg: rgba(106, 20, 235, 0.05);
+    --light-bg: #121212;
+  }
+
+  /* Base Styles */
+  body {
+    font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    line-height: 1.6;
+    color: var(--text-color);
+    background-color: var(--light-bg);
+    transition: background-color var(--transition-speed) ease, 
+                color var(--transition-speed) ease;
+  }
+
+  .management-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+
+  /* Header Styles */
+  .dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2.5rem;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    position: relative;
+  }
+
+  .page-title {
+    color: var(--primary-color);
+    font-weight: 800;
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .circle-stats {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .stat-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.2rem;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    background: var(--stat-badge-bg);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    transition: transform var(--transition-speed) ease;
+  }
+
+  .stat-badge:hover {
+    transform: translateY(-2px);
+  }
+
+  .stat-badge i {
+    font-size: 1rem;
+  }
+
+  /* Section Styles */
+  .management-section {
+    margin-bottom: var(--section-spacing);
+    position: relative;
+  }
+
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border-color);
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .section-title {
+    font-size: clamp(1.3rem, 3vw, 1.8rem);
+    font-weight: 700;
+    color: var(--text-color);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .section-title i {
+    color: var(--primary-color);
+    font-size: 1.2em;
+  }
+
+  .view-all-link {
+    color: var(--primary-color);
+    font-weight: 600;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.95rem;
+    transition: all var(--transition-speed) ease;
+    padding: 0.5rem 0;
+  }
+
+  .view-all-link:hover {
+    gap: 0.5rem;
+  }
+
+  /* Card Styles */
+  .management-card {
+    border: none;
+    border-radius: 14px;
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+    transition: transform var(--transition-speed) ease, 
+                box-shadow var(--transition-speed) ease,
+                background-color var(--transition-speed) ease;
+    background: var(--card-bg);
+  }
+
+  .management-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+  }
+
+  .card-header {
+    background: var(--card-bg);
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background-color var(--transition-speed) ease,
+                border-color var(--transition-speed) ease;
+  }
+
+  /* List Styles */
+  .item-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .list-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+    transition: all var(--transition-speed) ease;
+    position: relative;
+    background-color: var(--card-bg);
+  }
+
+  .list-item:last-child {
+    border-bottom: none;
+  }
+
+  .list-item:hover {
+    background-color: var(--hover-bg);
+  }
+
+  .item-info {
+    flex: 1;
+    min-width: 0;
+    padding-right: 1rem;
+  }
+
+  .item-main {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .user-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 2px solid rgba(106, 20, 235, 0.1);
+    transition: transform var(--transition-speed) ease;
+  }
+
+  .list-item:hover .user-avatar {
+    transform: scale(1.05);
+  }
+
+  .item-title {
+    font-weight: 600;
+    color: var(--text-color);
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 1.05rem;
+    transition: color var(--transition-speed) ease;
+  }
+
+  .item-meta {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: var(--muted-text);
+    font-size: 0.85rem;
+    flex-wrap: wrap;
+    transition: color var(--transition-speed) ease;
+  }
+
+  .item-meta span {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .item-content {
+    color: var(--muted-text);
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.5;
+    transition: color var(--transition-speed) ease;
+  }
+
+  /* Badge Styles */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .badge-primary {
+    background-color: rgba(106, 20, 235, 0.1);
+    color: var(--primary-color);
+  }
+
+  .badge-success {
+    background-color: rgba(25, 135, 84, 0.1);
+    color: var(--success-color);
+  }
+
+  .badge-danger {
+    background-color: rgba(220, 53, 69, 0.1);
+    color: var(--danger-color);
+  }
+
+  .badge-warning {
+    background-color: rgba(255, 193, 7, 0.1);
+    color: #b58d00;
+  }
+
+  .badge-info {
+    background-color: rgba(13, 202, 240, 0.1);
+    color: var(--info-color);
+  }
+
+  /* Button Styles */
+  .action-buttons {
+    display: flex;
+    gap: 0.75rem;
+    flex-shrink: 0;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1.2rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all var(--transition-speed) ease;
+    text-decoration: none;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .btn-sm {
+    padding: 0.6rem 1rem;
+    font-size: 0.85rem;
+  }
+
+  .btn-primary {
+    background-color: var(--primary-color);
+    color: white;
+    box-shadow: 0 2px 10px rgba(106, 20, 235, 0.2);
+  }
+
+  .btn-primary:hover {
+    background-color: var(--primary-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(106, 20, 235, 0.3);
+  }
+
+  .btn-success {
+    background-color: var(--success-color);
+    color: white;
+    box-shadow: 0 2px 10px rgba(25, 135, 84, 0.2);
+  }
+
+  .btn-success:hover {
+    background-color: #157347;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(25, 135, 84, 0.3);
+  }
+
+  .btn-danger {
+    background-color: var(--danger-color);
+    color: white;
+    box-shadow: 0 2px 10px rgba(220, 53, 69, 0.2);
+  }
+
+  .btn-danger:hover {
+    background-color: #bb2d3b;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+  }
+
+  .btn-outline {
+    background-color: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-color);
+  }
+
+  .btn-outline:hover {
+    background-color: var(--hover-bg);
+  }
+
+  .btn-outline-primary {
+    background-color: transparent;
+    border: 1px solid var(--primary-color);
+    color: var(--primary-color);
+    transition: all var(--transition-speed) ease;
+  }
+
+  .btn-outline-primary:hover {
+    background-color: rgba(106, 20, 235, 0.05);
+    border-color: var(--primary-hover);
+    color: var(--primary-hover);
+  }
+
+  /* Empty State */
+  .empty-state {
+    padding: 3rem 2rem;
+    text-align: center;
+    color: var(--muted-text);
+  }
+
+  .empty-state i {
+    font-size: 3rem;
+    color: var(--empty-state-icon);
+    margin-bottom: 1.5rem;
+    opacity: 0.7;
+  }
+
+  .empty-state h3 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: var(--text-color);
+  }
+
+  .empty-state p {
+    max-width: 400px;
+    margin: 0 auto 1.5rem;
+  }
+
+  /* Search Bar */
+  .search-container {
+    margin-bottom: 2.5rem;
+    position: relative;
+  }
+
+  .search-bar {
+    position: relative;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .search-bar i {
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted-text);
+    font-size: 1.1rem;
+  }
+
+  .search-input {
+    padding: 0.8rem 1.5rem 0.8rem 50px;
+    border-radius: 50px;
+    border: 1px solid var(--search-border);
+    transition: all var(--transition-speed) ease;
+    height: 50px;
+    width: 100%;
+    font-size: 1rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    background-color: var(--search-bg);
+    color: var(--search-text);
+  }
+
+  .search-input:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(106, 20, 235, 0.1);
+    outline: none;
+  }
+
+  /* Loading Animation */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .list-item {
+    animation: fadeIn 0.4s ease forwards;
+    opacity: 0;
+  }
+
+  .list-item:nth-child(1) { animation-delay: 0.1s; }
+  .list-item:nth-child(2) { animation-delay: 0.2s; }
+  .list-item:nth-child(3) { animation-delay: 0.3s; }
+  .list-item:nth-child(4) { animation-delay: 0.4s; }
+  .list-item:nth-child(5) { animation-delay: 0.5s; }
+
+  /* Floating Action Button */
+  .fab {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--primary-color);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    box-shadow: 0 4px 20px rgba(106, 20, 235, 0.3);
+    z-index: 100;
+    transition: all var(--transition-speed) ease;
+    text-decoration: none;
+  }
+
+  .fab:hover {
+    transform: translateY(-5px) scale(1.05);
+    box-shadow: 0 6px 25px rgba(106, 20, 235, 0.4);
+  }
+
+  /* Theme Toggle Button */
+  .theme-toggle {
+    position: absolute;
+    top: 2rem;
+    right: 2rem;
+    z-index: 10;
+    margin-top: 50px;
+  }
+
+  /* Responsive Adjustments */
+  @media (max-width: 992px) {
+    .management-container {
+      padding: 1.5rem;
+    }
+    
+    .dashboard-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    
+    .circle-stats {
+      width: 100%;
+      justify-content: space-between;
+    }
+    
+    .stat-badge {
+      flex: 1;
+      min-width: 120px;
+      justify-content: center;
+    }
+
+    .theme-toggle {
+      position: static;
+      margin-top: 1rem;
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .list-item {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1.5rem;
+      padding: 1.5rem;
+    }
+    
+    .item-info {
+      width: 100%;
+      padding-right: 0;
+    }
+    
+    .action-buttons {
+      width: 100%;
+      justify-content: flex-end;
+    }
+    
+    .btn {
+      width: auto;
+      flex: 1;
+    }
+    
+    .fab {
+      bottom: 1.5rem;
+      right: 1.5rem;
+      width: 50px;
+      height: 50px;
+      font-size: 1.3rem;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .management-container {
+      padding: 1.25rem 1rem;
+    }
+    
+    .section-title {
+      font-size: 1.3rem;
+    }
+    
+    .action-buttons {
+      flex-direction: column;
+      width: 100%;
+      gap: 0.5rem;
+    }
+    
+    .btn {
+      width: 100%;
+      justify-content: center;
+    }
+    
+    .item-meta {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+    
+    .search-input {
+      font-size: 0.95rem;
+      padding-left: 45px;
+    }
+    
+    .search-bar i {
+      left: 15px;
+    }
+    
+    .user-avatar {
+      width: 42px;
+      height: 42px;
+    }
+    
+    .empty-state {
+      padding: 2rem 1rem;
+    }
+    
+    .empty-state i {
+      font-size: 2.5rem;
+    }
+    
+    .empty-state h3 {
+      font-size: 1.3rem;
+    }
+  }
+</style>
+
+<div class="management-container" style="margin-top: 120px;">
+  <!-- Theme Toggle Button -->
+
+        <div class="theme-toggle">
+    <button id="themeSwitcher" class="btn btn-outline-primary">
+      <i class="fas fa-moon"></i> Dark Mode
+    </button>
+  </div>
+  <!-- Dashboard Header -->
+  <header class="dashboard-header">
+    <h1 class="page-title">
+      <i class="fas fa-users-cog"></i>
+      {{ circle.name }} Management
+    </h1>
+    <div class="circle-stats">
+      <span class="stat-badge">
+        <i class="fas fa-users"></i>
+        {{ members|length }} Members
+      </span>
+      <span class="stat-badge">
+        <i class="fas fa-user-shield"></i>
+        {{ admin_count }} Admins
+      </span>
+      <span class="stat-badge">
+        <i class="fas fa-clock"></i>
+        {{ pending_requests|length }} Pending
+      </span>
+      <span class="stat-badge">
+        <i class="fas fa-flag"></i>
+        {{ flagged_posts|length }} Flagged
+      </span>
+
+    </div>
+    
+  </header>
+
+
+
+  <!-- Quick Stats Cards -->
+  <div class="row mb-4">
+    <div class="col-md-3 col-sm-6 mb-3">
+      <div class="management-card h-100">
+        <div class="card-body text-center">
+          <h3 class="mb-2">{{ members|length }}</h3>
+          <p class="mb-0">Total Members</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-3">
+      <div class="management-card h-100">
+        <div class="card-body text-center">
+          <h3 class="mb-2">{{ pending_requests|length }}</h3>
+          <p class="mb-0">Pending Requests</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-3">
+      <div class="management-card h-100">
+        <div class="card-body text-center">
+          <h3 class="mb-2">{{ pending_posts|length }}</h3>
+          <p class="mb-0" >Posts to Review</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-3">
+      <div class="management-card h-100">
+        <div class="card-body text-center">
+          <h3 class="mb-2">{{ flagged_posts|length }}</h3>
+          <p class="mb-0">Flagged Items</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pending Join Requests Section -->
+  <section class="management-section">
+    <div class="section-header">
+      <h2 class="section-title">
+        <i class="fas fa-user-clock"></i>
+        Join Requests
+      </h2>
+      {% if pending_requests %}
+      <a href="#" class="view-all-link">
+        View All
+        <i class="fas fa-chevron-right"></i>
+      </a>
+      {% endif %}
+    </div>
+
+    {% if pending_requests %}
+    <div class="management-card">
+      <ul class="item-list">
+        {% for req in pending_requests|slice:":5" %}
+        <li class="list-item">
+          <div class="item-info">
+            <div class="item-main">
+              <img src="{{ req.user.profile.profile_pic.url|default:'/static/img/default_profile.png' }}" 
+                   class="user-avatar" 
+                   alt="{{ req.user.profile.full_name }}">
+              <h3 class="item-title">{{ req.user.profile.full_name }}</h3>
+              <span class="badge badge-warning">
+                <i class="fas fa-clock"></i> Pending
+              </span>
+            </div>
+            <div class="item-meta">
+              <span><i class="fas fa-envelope"></i> {{ req.user.email }}</span>
+              <span><i class="fas fa-clock"></i> {{ req.created_at|timesince }} ago</span>
+            </div>
+          </div>
+          <div class="action-buttons">
+            <a href="{% url 'approve_join_request' req.id %}" class="btn btn-success">
+              <i class="fas fa-check"></i> Approve
+            </a>
+            <a href="{% url 'reject_join_request' req.id %}" class="btn btn-outline">
+              <i class="fas fa-times"></i> Reject
+            </a>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% if pending_requests|length > 5 %}
+      <div class="text-end p-3">
+        <a href="#" class="btn btn-outline-primary">
+          View All Requests
+        </a>
+      </div>
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="management-card">
+      <div class="empty-state">
+        <i class="fas fa-inbox"></i>
+        <h3>No Pending Requests</h3>
+        <p>All join requests have been processed.</p>
+        <a href="#" class="btn btn-outline-primary mt-2">
+          <i class="fas fa-sync-alt"></i> Refresh
+        </a>
+      </div>
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- Content Moderation Sections -->
+  <div class="row">
+    <!-- Pending Posts Section -->
+    <div class="col-lg-6">
+      <section class="management-section">
+        <div class="section-header">
+          <h2 class="section-title">
+            <i class="fas fa-file-upload"></i>
+            Pending Posts
+          </h2>
+          {% if pending_posts %}
+          <a href="{% url 'view_all_pending_posts' circle.id %}" class="view-all-link">
+            View All
+            <i class="fas fa-chevron-right"></i>
+          </a>
+          {% endif %}
+        </div>
+
+        {% if pending_posts %}
+        <div class="management-card">
+          <ul class="item-list">
+            {% for post in pending_posts|slice:":3" %}
+            <li class="list-item">
+              <div class="item-info">
+                <div class="item-main">
+                  <img src="{{ post.user.profile.profile_pic.url|default:'/static/img/default_profile.png' }}" 
+                       class="user-avatar" 
+                       alt="{{ post.user.profile.full_name }}">
+                  <h3 class="item-title">{{ post.user.profile.full_name }}</h3>
+                  <span class="badge badge-warning">
+                    <i class="fas fa-clock"></i> Pending
+                  </span>
+                </div>
+                <div class="item-content">
+                  {{ post.content|truncatewords:15 }}
+                </div>
+                <div class="item-meta">
+                  <span><i class="fas fa-clock"></i> {{ post.created_at|timesince }} ago</span>
+                </div>
+              </div>
+              <div class="action-buttons">
+                <a href="{% url 'approve_post' post.id %}" class="btn btn-success btn-sm">
+                  <i class="fas fa-check"></i>
+                </a>
+                <a href="{% url 'reject_post' post.id %}" class="btn btn-outline btn-sm">
+                  <i class="fas fa-times"></i>
+                </a>
+                <a href="#" class="btn btn-outline-primary btn-sm">
+                  <i class="fas fa-eye"></i>
+                </a>
+              </div>
+            </li>
+            {% endfor %}
+          </ul>
+          {% if pending_posts|length > 3 %}
+          <div class="text-end p-3">
+            <a href="{% url 'view_all_pending_posts' circle.id %}" class="btn btn-outline-primary">
+              View All Posts
+            </a>
+          </div>
+          {% endif %}
+        </div>
+        {% else %}
+        <div class="management-card">
+          <div class="empty-state">
+            <i class="fas fa-check-circle"></i>
+            <h3>No Pending Posts</h3>
+            <p>All posts have been moderated.</p>
+          </div>
+        </div>
+        {% endif %}
+      </section>
+    </div>
+
+<!-- Flagged Posts Section -->
+<div class="col-lg-6">
+  <section class="management-section">
+    <div class="section-header">
+      <h2 class="section-title">
+        <i class="fas fa-flag"></i>
+        Flagged Content
+      </h2>
+      {% if flagged_posts %}
+      <a href="{% url 'flagged_posts_admin' circle.id %}" class="view-all-link">
+        View All
+        <i class="fas fa-chevron-right"></i>
+      </a>
+      {% endif %}
+    </div>
+
+    {% if flagged_posts %}
+    <div class="management-card">
+      <ul class="item-list">
+        {% for report in flagged_posts|slice:":3" %}
+        <li class="list-item">
+          <div class="item-info">
+            <div class="item-main">
+              <img src="{{ report.reported_by.profile.profile_pic.url|default:'/static/img/default_profile.png' }}" 
+                   class="user-avatar" 
+                   alt="{{ report.reported_by.profile.full_name }}">
+              <h3 class="item-title">{{ report.reported_by.profile.full_name }}</h3>
+              <span class="badge badge-danger">
+                <i class="fas fa-flag"></i> Reported
+              </span>
+            </div>
+            <div class="item-content">
+              {{ report.reason|truncatewords:20 }}
+            </div>
+            <div class="item-meta">
+              <span><i class="fas fa-clock"></i> {{ report.created_at|timesince }} ago</span>
+              <span><i class="fas fa-user"></i> Post by {{ report.post.user.profile.full_name }}</span>
+            </div>
+          </div>
+          <div class="action-buttons">
+            <a href="{% url 'flagged_posts_admin' circle.id %}" class="btn btn-outline-primary btn-sm">
+              <i class="fas fa-eye"></i>
+            </a>
+            <a href="{% url 'approve_post' report.post.id %}" class="btn btn-success btn-sm">
+              <i class="fas fa-check"></i>
+            </a>
+            <a href="{% url 'reject_post' report.post.id %}" class="btn btn-outline btn-sm">
+              <i class="fas fa-times"></i>
+            </a>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+
+      {% if flagged_posts|length > 3 %}
+      <div class="text-end p-3">
+        <a href="{% url 'flagged_posts_admin' circle.id %}" class="btn btn-outline-primary">
+          View All Flagged
+        </a>
+      </div>
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="management-card">
+      <div class="empty-state">
+        <i class="fas fa-check-circle"></i>
+        <h3>No Flagged Content</h3>
+        <p>No posts have been flagged recently.</p>
+      </div>
+    </div>
+    {% endif %}
+  </section>
+</div>
+<!-- User-Reported Posts Section -->
+<div class="col-lg-6">
+  <section class="management-section">
+    <div class="section-header">
+      <h2 class="section-title">
+        <i class="fas fa-flag"></i>
+        Reported Posts by Users
+      </h2>
+      {% if reported_posts %}
+      <a href="#" class="view-all-link">View All</a>
+      {% endif %}
+    </div>
+
+    {% if reported_posts %}
+    <div class="management-card">
+      <ul class="item-list">
+        {% for report in reported_posts|slice:":3" %}
+        <li class="list-item">
+          <div class="item-info">
+            <div class="item-main">
+              <img src="{{ report.reported_by.profile.profile_pic.url|default:'/static/img/default_profile.png' }}" 
+                   class="user-avatar" 
+                   alt="{{ report.reported_by.profile.full_name }}">
+              <h3 class="item-title">{{ report.reported_by.profile.full_name }}</h3>
+              <span class="badge badge-danger">
+                <i class="fas fa-flag"></i> Reported
+              </span>
+            </div>
+            <div class="item-content">
+              {{ report.reason|truncatewords:20 }}
+            </div>
+            <div class="item-meta">
+              <span><i class="fas fa-clock"></i> {{ report.created_at|timesince }} ago</span>
+              <span><i class="fas fa-user"></i> Post by {{ report.post.user.profile.full_name }}</span>
+            </div>
+          </div>
+          <div class="action-buttons">
+            <a href="{% url 'reported_posts_admin' circle.id %}" class="btn btn-outline-primary btn-sm">
+              <i class="fas fa-eye"></i>
+            </a>
+            <a href="{% url 'approve_post' report.post.id %}" class="btn btn-success btn-sm">
+              <i class="fas fa-check"></i>
+            </a>
+            <a href="{% url 'reject_post' report.post.id %}" class="btn btn-outline btn-sm">
+              <i class="fas fa-times"></i>
+            </a>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% else %}
+    <div class="management-card">
+      <div class="empty-state">
+        <i class="fas fa-flag"></i>
+        <h3>No Reported Posts</h3>
+        <p>Users have not reported any posts recently.</p>
+      </div>
+    </div>
+    {% endif %}
+  </section>
+</div>
+
+  </div>
+  <!-- Search Members -->
+  <div class="search-container">
+    <div class="search-bar">
+      <i class="fas fa-search"></i>
+      <input type="text" id="memberSearch" class="form-control search-input" placeholder="Search members by name or email...">
+    </div>
+    <div id="noResultsMessage" class="empty-state" style="display: none;">
+      <i class="fas fa-search"></i>
+      <p id="noResultsText"></p>
+    </div>
+  </div>
+  <!-- Members Section -->
+  <section class="management-section">
+    <div class="section-header">
+      <h2 class="section-title">
+        <i class="fas fa-users"></i>
+        Circle Members
+      </h2>
+      <div class="dropdown d-inline-block">
+        <a href="#" class="view-all-link dropdown-toggle" id="membersSortDropdown" data-bs-toggle="dropdown">
+          <i class="fas fa-sort"></i> Sort By
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" href="#">Newest First</a></li>
+          <li><a class="dropdown-item" href="#">Alphabetical</a></li>
+          <li><a class="dropdown-item" href="#">Admin Status</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="management-card">
+      {% if members %}
+      <ul class="item-list" id="memberList">
+        {% for member in members %}
+        <li class="list-item">
+          <div class="item-info">
+            <div class="item-main">
+              <img src="{{ member.user.profile.profile_pic.url|default:'/static/img/default_profile.png' }}" 
+                   class="user-avatar" 
+                   alt="{{ member.user.profile.full_name }}">
+              <h3 class="item-title">{{ member.user.profile.full_name }}</h3>
+              {% if member.is_admin %}
+              <span class="badge badge-success">
+                <i class="fas fa-shield-alt"></i> Admin
+              </span>
+              {% endif %}
+            </div>
+            <div class="item-meta">
+              <span><i class="fas fa-envelope"></i> {{ member.user.email }}</span>
+              <span><i class="fas fa-calendar"></i> Joined {{ member.joined_at|timesince }} ago</span>
+            </div>
+          </div>
+          <div class="action-buttons">
+            {% if member.is_admin %}
+              {% if request.user != member.user %}
+              <a href="{% url 'remove_admin' circle.id member.user.id %}" class="btn btn-danger btn-sm">
+                <i class="fas fa-user-minus"></i> Demote
+              </a>
+              {% endif %}
+            {% else %}
+              {% if admin_count < 3 %}
+              <a href="{% url 'promote_to_admin' circle.id member.user.id %}" class="btn btn-primary btn-sm">
+                <i class="fas fa-user-shield"></i> Promote
+              </a>
+              {% else %}
+              <span class="badge badge-info">
+                <i class="fas fa-info-circle"></i> Max Admins
+              </span>
+              {% endif %}
+            {% endif %}
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="empty-state">
+        <i class="fas fa-user-slash"></i>
+        <h3>No Members Yet</h3>
+        <p>This circle doesn't have any members yet.</p>
+        <a href="#" class="btn btn-primary mt-2">
+          <i class="fas fa-user-plus"></i> Invite Members
+        </a>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Floating Action Button -->
+  <a href="#" class="fab">
+    <i class="fas fa-cog"></i>
+  </a>
+</div>
+
+<!-- Bootstrap JS Bundle with Popper -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Font Awesome for icons -->
+<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+<!-- Theme Toggle and Search Functionality -->
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Theme Toggle Functionality
+    const themeSwitcher = document.getElementById('themeSwitcher');
+    const htmlElement = document.documentElement;
+    
+    // Check for saved theme preference or use light as default
+    const currentTheme = localStorage.getItem('theme') || 'light';
+    if (currentTheme === 'dark') {
+      htmlElement.setAttribute('data-theme', 'dark');
+      themeSwitcher.innerHTML = '<i class="fas fa-sun"></i> Light Mode';
+    }
+    
+    // Toggle theme on button click
+    themeSwitcher.addEventListener('click', function() {
+      const newTheme = htmlElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      htmlElement.setAttribute('data-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+      
+      // Update button text
+      themeSwitcher.innerHTML = newTheme === 'dark' 
+        ? '<i class="fas fa-sun"></i> Light Mode' 
+        : '<i class="fas fa-moon"></i> Dark Mode';
+    });
+
+    // Search Functionality
+    const searchInput = document.getElementById('memberSearch');
+    const memberList = document.getElementById('memberList');
+    const noResultsMessage = document.getElementById('noResultsMessage');
+    const noResultsText = document.getElementById('noResultsText');
+
+    if (searchInput && memberList) {
+      searchInput.addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase().trim();
+        const members = memberList.querySelectorAll('.list-item');
+        let hasMatches = false;
+
+        members.forEach(member => {
+          const name = member.querySelector('.item-title').textContent.toLowerCase();
+          const email = member.querySelector('.item-meta span:first-child').textContent.toLowerCase();
+          
+          if (name.includes(searchTerm) || email.includes(searchTerm)) {
+            member.style.display = 'flex';
+            hasMatches = true;
+          } else {
+            member.style.display = 'none';
+          }
+        });
+
+        if (!hasMatches && searchTerm.length > 0) {
+          noResultsText.textContent = `No members found matching "${searchTerm}"`;
+          noResultsMessage.style.display = 'block';
+        } else {
+          noResultsMessage.style.display = 'none';
+        }
+      });
+    }
+
+    // Scroll Animation
+    const animateOnScroll = function() {
+      const elements = document.querySelectorAll('.management-section, .management-card');
+      
+      elements.forEach(element => {
+        const elementPosition = element.getBoundingClientRect().top;
+        const screenPosition = window.innerHeight / 1.3;
+        
+        if (elementPosition < screenPosition) {
+          element.classList.add('animated');
+        }
+      });
+    };
+
+    window.addEventListener('scroll', animateOnScroll);
+    animateOnScroll(); // Run once on load
+  });
+</script>
+{% endblock %}

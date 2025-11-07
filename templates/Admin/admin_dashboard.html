@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Overview</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6a14eb;
+            --primary-light: #8a45ff;
+            --primary-dark: #4d00b8;
+            --bg-dark: #121218;
+            --bg-darker: #0c0c12;
+            --bg-card: #1e1e2a;
+            --text-light: #f0f0f0;
+            --text-muted: #a0a0a8;
+            --success: #00c853;
+            --warning: #ffab00;
+            --danger: #ff1744;
+            --border-radius: 12px;
+            --sidebar-width: 260px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--bg-darker);
+            padding: 20px 0;
+            height: 100vh;
+            position: fixed;
+            border-right: 1px solid rgba(106, 20, 235, 0.1);
+        }
+
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            margin-bottom: 20px;
+        }
+
+        .sidebar-header h2 {
+            color: var(--primary);
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-header h2 i {
+            font-size: 1.8rem;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0 10px;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: var(--border-radius);
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-menu a:hover {
+            background-color: rgba(106, 20, 235, 0.1);
+            color: var(--text-light);
+        }
+
+        .sidebar-menu a.active {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 15px rgba(106, 20, 235, 0.3);
+        }
+
+        .sidebar-menu a i {
+            margin-right: 12px;
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 20px;
+        }
+
+        /* Navbar Styles */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            background-color: var(--bg-card);
+            border-radius: var(--border-radius);
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background-color: var(--bg-dark);
+            border-radius: 30px;
+            padding: 8px 15px;
+            width: 400px;
+        }
+
+        .search-bar input {
+            background: transparent;
+            border: none;
+            color: var(--text-light);
+            padding: 5px 10px;
+            width: 100%;
+            outline: none;
+        }
+
+        .search-bar i {
+            color: var(--text-muted);
+        }
+
+        .navbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .notification-bell, .profile-icon {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .notification-bell i, .profile-icon i {
+            font-size: 1.3rem;
+            color: var(--text-muted);
+            transition: color 0.3s;
+        }
+
+        .notification-bell:hover i, .profile-icon:hover i {
+            color: var(--text-light);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: var(--danger);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .profile-icon img {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+        }
+
+        /* Dashboard Metrics */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .dashboard-header h1 {
+            font-size: 1.8rem;
+        }
+
+        .time-period-selector {
+            background-color: var(--bg-card);
+            border-radius: var(--border-radius);
+            padding: 8px;
+            display: flex;
+            gap: 5px;
+        }
+
+        .time-period-selector button {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            padding: 5px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .time-period-selector button.active {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .metric-card {
+            background-color: var(--bg-card);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(106, 20, 235, 0.2);
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(106, 20, 235, 0.1) 0%, rgba(106, 20, 235, 0) 100%);
+            z-index: 1;
+        }
+
+        .metric-card .metric-title {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .metric-card .metric-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .metric-card .metric-change {
+            display: flex;
+            align-items: center;
+            font-size: 0.85rem;
+        }
+
+        .metric-card .metric-change.positive {
+            color: var(--success);
+        }
+
+        .metric-card .metric-change.negative {
+            color: var(--danger);
+        }
+
+        /* Analytics Chart */
+        .analytics-card {
+            background-color: var(--bg-card);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .analytics-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .analytics-header h2 {
+            font-size: 1.3rem;
+        }
+
+        .chart-container {
+            height: 350px;
+            position: relative;
+        }
+
+        .chart-placeholder {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(106, 20, 235, 0.05) 0%, rgba(106, 20, 235, 0.01) 100%);
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        /* Recent Activity */
+        .activity-card {
+            background-color: var(--bg-card);
+            border-radius: var(--border-radius);
+            padding: 20px;
+        }
+
+        .activity-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .activity-header h2 {
+            font-size: 1.3rem;
+        }
+
+        .activity-list {
+            list-style: none;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        .activity-icon i {
+            color: white;
+            font-size: 1rem;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-content p {
+            margin-bottom: 5px;
+            font-size: 0.95rem;
+        }
+
+        .activity-content .activity-time {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 1200px) {
+            .sidebar {
+                width: 80px;
+                overflow: hidden;
+            }
+
+            .sidebar-header h2 span, .sidebar-menu a span {
+                display: none;
+            }
+
+            .sidebar-menu a {
+                justify-content: center;
+                padding: 15px 0;
+            }
+
+            .sidebar-menu a i {
+                margin-right: 0;
+                font-size: 1.3rem;
+            }
+
+            .main-content {
+                margin-left: 80px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .metrics-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .search-bar {
+                width: 200px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-bar {
+                display: none;
+            }
+
+            .navbar {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2><i class="fas fa-fire"></i> <span>SocialPulse</span></h2>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="dashboard.html" class="active"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a></li>
+            <li><a href="users.html"><i class="fas fa-users"></i> <span>Users</span></a></li>
+            <li><a href="posts.html"><i class="fas fa-newspaper"></i> <span>Posts</span></a></li>
+            <li><a href="comments.html"><i class="fas fa-comments"></i> <span>Comments</span></a></li>
+            <li><a href="messages.html"><i class="fas fa-envelope"></i> <span>Messages</span></a></li>
+            <li><a href="reports.html"><i class="fas fa-flag"></i> <span>Reports</span></a></li>
+            <li><a href="communities.html"><i class="fas fa-users"></i> <span>Communities</span></a></li>
+            <li><a href="events.html"><i class="fas fa-calendar-alt"></i> <span>Events</span></a></li>
+            <li><a href="notifications.html"><i class="fas fa-bell"></i> <span>Notifications</span></a></li>
+            <li><a href="analytics.html"><i class="fas fa-chart-line"></i> <span>Analytics</span></a></li>
+            <li><a href="settings.html"><i class="fas fa-cog"></i> <span>Settings</span></a></li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Navbar -->
+        <div class="navbar">
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search...">
+            </div>
+            <div class="navbar-actions">
+                <div class="notification-bell">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">3</span>
+                </div>
+                <div class="profile-icon">
+                    <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Admin Profile">
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Content -->
+        <div class="dashboard-header">
+            <h1>Dashboard Overview</h1>
+            <div class="time-period-selector">
+                <button>Today</button>
+                <button class="active">Week</button>
+                <button>Month</button>
+                <button>Year</button>
+            </div>
+        </div>
+
+        <!-- Metrics Cards -->
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-title">
+                    <i class="fas fa-users"></i>
+                    <span>Total Users</span>
+                </div>
+                <div class="metric-value">24,589</div>
+                <div class="metric-change positive">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>12.5% from last week</span>
+                </div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-title">
+                    <i class="fas fa-user-plus"></i>
+                    <span>New Signups</span>
+                </div>
+                <div class="metric-value">1,243</div>
+                <div class="metric-change positive">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>8.2% from last week</span>
+                </div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-title">
+                    <i class="fas fa-flag"></i>
+                    <span>Active Reports</span>
+                </div>
+                <div class="metric-value">87</div>
+                <div class="metric-change negative">
+                    <i class="fas fa-arrow-down"></i>
+                    <span>5.3% from last week</span>
+                </div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-title">
+                    <i class="fas fa-newspaper"></i>
+                    <span>Total Posts</span>
+                </div>
+                <div class="metric-value">156,892</div>
+                <div class="metric-change positive">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>18.7% from last week</span>
+                </div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-title">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Daily Activity</span>
+                </div>
+                <div class="metric-value">2.4M</div>
+                <div class="metric-change positive">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>22.1% from last week</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Chart -->
+        <div class="analytics-card">
+            <div class="analytics-header">
+                <h2>User Growth & Activity</h2>
+                <div class="time-period-selector">
+                    <button>7D</button>
+                    <button class="active">30D</button>
+                    <button>90D</button>
+                    <button>1Y</button>
+                </div>
+            </div>
+            <div class="chart-container">
+                <div class="chart-placeholder">
+                    <span>User Growth & Activity Chart</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="activity-card">
+            <div class="activity-header">
+                <h2>Recent Activity</h2>
+                <a href="#" style="color: var(--primary); font-size: 0.9rem;">View All</a>
+            </div>
+            <ul class="activity-list">
+                <li class="activity-item">
+                    <div class="activity-icon">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <div class="activity-content">
+                        <p><strong>1,243</strong> new users signed up today</p>
+                        <p class="activity-time">2 hours ago</p>
+                    </div>
+                </li>
+                <li class="activity-item">
+                    <div class="activity-icon">
+                        <i class="fas fa-flag"></i>
+                    </div>
+                    <div class="activity-content">
+                        <p><strong>32</strong> new reports were submitted</p>
+                        <p class="activity-time">4 hours ago</p>
+                    </div>
+                </li>
+                <li class="activity-item">
+                    <div class="activity-icon">
+                        <i class="fas fa-newspaper"></i>
+                    </div>
+                    <div class="activity-content">
+                        <p><strong>8,452</strong> new posts created</p>
+                        <p class="activity-time">6 hours ago</p>
+                    </div>
+                </li>
+                <li class="activity-item">
+                    <div class="activity-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <div class="activity-content">
+                        <p><strong>24,189</strong> new comments posted</p>
+                        <p class="activity-time">8 hours ago</p>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>

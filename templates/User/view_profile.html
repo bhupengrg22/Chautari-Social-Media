@@ -1,0 +1,714 @@
+{% extends "_base.html" %}
+{% load static %}
+{% load custom_filters %}
+
+{% block content %}
+<link rel="stylesheet" href="{%static 'css/profile_view.css'%}">
+
+<div class="container py-4">
+    <!-- Profile Header -->
+    <div class="profile-header text-center">
+        <div class="d-flex justify-content-center mb-3 position-relative">
+            <label for="profilePicInput" style="cursor: pointer;">
+                <img src="{% if profile.profile_pic %}{{ profile.profile_pic.url }}{% else %}{% static 'img/default_profile.png' %}{% endif %}"
+                    alt="Profile Picture" class="profile-avatar" id="editableProfilePic">
+            </label>
+            <input type="file" id="profilePicInput" name="profile_pic" accept="image/*" style="display:none;">
+        </div>
+
+
+        <h2 class="mb-2">{{ profile.full_name|default:user.username }}</h2>
+        <!-- <p class="text-muted mb-3">@{{ user.username }}</p>  -->
+
+        <div class="profile-bio mb-4" id="editableBio"
+     {% if request.user == profile.user %}contenteditable="true"{% endif %}
+     data-user-id="{{ profile.user.id }}"
+     onblur="saveBio(this)">
+     
+    {% if profile.bio %}
+        {{ profile.bio }}
+    {% else %}
+        {% if request.user == profile.user %}
+            Click to add a bio
+        {% else %}
+            No bio provided
+        {% endif %}
+    {% endif %}
+</div>
+
+
+
+
+        <div class="profile-actions">
+            {% if request.user != profile.user %}
+
+            <a href="{% url 'start_chat' profile.user.id %}" class="btn btn-primary">
+                <i class="fas fa-paper-plane me-2"></i>Message
+            </a>
+
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Tabs Navigation -->
+    <ul class="nav nav-tabs-prof scroll-mobile mb-4" id="profileTabs">
+        <li class="nav-item-prof">
+            <a class="nav-link-prof active" data-bs-toggle="tab" href="#posts">
+                <i class="fas fa-stream me-2"></i>Posts
+            </a>
+        </li>
+        <li class="nav-item-prof">
+            <a class="nav-link-prof" data-bs-toggle="tab" href="#gallery">
+                <i class="fas fa-images me-2"></i>Gallery
+            </a>
+        </li>
+        <li class="nav-item-prof">
+            <a class="nav-link-prof" data-bs-toggle="tab" href="#about">
+                <i class="fas fa-info-circle me-2"></i>About
+            </a>
+        </li>
+    </ul>
+
+    <!-- Tab Content -->
+    <div class="tab-content">
+        <!-- Posts Tab -->
+        <div class="tab-pane fade show active" id="posts">
+            {% if request.user == profile.user %}
+            <div class="post_card mb-4 p-3">
+                <div class="d-flex align-items-center">
+                    {% if profile.profile_pic %}
+                    <img src="{{ profile.profile_pic.url }}" class="profile-pic">
+                    {% else %}
+                    <img src="{% static 'img/default_profile.png' %}" class="profile-pic">
+                    {% endif %}
+                    <button class="btn btn-light flex-grow-1 text-start" data-bs-toggle="modal"
+                        data-bs-target="#createPostModal">
+                        What's on your mind, {{ profile.full_name|default:user.username }}?
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+
+            {% for post_detail in post_details %}
+            <div class="post_card">
+                <!-- Card Header -->
+                <div class="card-header">
+                    <div class="d-flex align-items-center">
+                        <a
+                            href="{% if post_detail.post.user == user %}{% url 'view_profile' user.id %}{% else %}{% url 'view_profile' post_detail.post.user.id %}{% endif %}">
+                            <img src="{% if post_detail.profile_pic %}{{ post_detail.profile_pic }}{% else %}{% static 'img/default_profile.png' %}{% endif %}"
+                                class="profile-pic">
+                        </a>
+                        <div class="user-info">
+                            <span class="username">{{ post_detail.full_name }}</span>
+                            <span class="post-date">{{ post_detail.post.created_at|timesince }} ago</span>
+                        </div>
+                    </div>
+
+                    {% if request.user == post_detail.post.user %}
+                    <div class="dropdown">
+                        <button class="btn btn-link text-muted" data-bs-toggle="dropdown">
+                            <i class="fas fa-ellipsis-v"></i>
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#">Edit Post</a></li>
+                            <li><a class="dropdown-item text-danger" href="#">Delete Post</a></li>
+                        </ul>
+                    </div>
+                    {% endif %}
+                </div>
+                
+
+                <!-- Card Caption -->
+                <div class="card-caption">
+                    <p>{{ post_detail.post.content }}</p>
+                </div>
+                
+
+
+                <!-- Card Image -->
+                {% if post_detail.post.media_files.all %}
+                <div class="card-image">
+                    <div class="post-media-carousel" id="carousel-{{ post_detail.post.id }}">
+                        {% for media in post_detail.post.media_files.all %}
+                        <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                            {% if media.file.url|is_video %}
+                                <video controls class="post-media">
+                                    <source src="{{ media.file.url }}" type="video/mp4">
+                                    Your browser does not support the video tag.
+                                </video>
+                            {% else %}
+                                <img src="{{ media.file.url }}" alt="Post Media" class="post-media">
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                
+                        {% if post_detail.post.media_files.all|length > 1 %}
+                        <div class="carousel-controls">
+                            <button class="carousel-prev" onclick="prevSlide('carousel-{{ post_detail.post.id }}')">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <button class="carousel-next" onclick="nextSlide('carousel-{{ post_detail.post.id }}')">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                            <div class="carousel-indicators">
+                                {% for media in post_detail.post.media_files.all %}
+                                <span class="indicator {% if forloop.first %}active{% endif %}"
+                                      onclick="goToSlide('carousel-{{ post_detail.post.id }}', '{{ forloop.counter0 }}')"></span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+                
+
+                <!-- Card Actions -->
+                <div class="card-actions">
+                    <button class="like-btn" data-post-id="{{ post_detail.post.id }}">
+                        {% if post_detail.post|has_liked:request.user %}
+                        <i class="fas fa-heart text-danger"></i>
+                        {% else %}
+                        <i class="far fa-heart"></i>
+                        {% endif %}
+                        <span class="like-count">{{ post_detail.like_count }}</span>
+                    </button>
+
+                    <button onclick="toggleCommentForm(this)" class="comment-btn"
+                        data-post-id="{{ post_detail.post.id }}">
+                        <i class="far fa-comment"></i>
+                        <span class="comment-count">{{ post_detail.comment_count }}</span>
+                    </button>
+                </div>
+
+                <!-- Comment Form -->
+                <div class="comment-form hidden">
+                    <input type="text" placeholder="Write a comment..." id="commentInput-{{ post_detail.post.id }}">
+                    <button type="submit" class="submit-comment" data-post-id="{{ post_detail.post.id }}">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-5">
+                <i class="fas fa-stream fa-3x text-muted mb-3"></i>
+                <h5>No posts yet</h5>
+                {% if request.user == profile.user %}
+                <p class="text-muted">Share your first post with your friends</p>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createPostModal">
+                    Create Post
+                </button>
+                {% else %}
+                <p class="text-muted">This user hasn't posted anything yet</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+
+       <!-- Gallery Tab -->
+       <div class="tab-pane fade" id="gallery">
+        <div class="gallery-grid">
+            {% for item in gallery %}
+            <div class="gallery-item">
+                {% if item.file.url|is_video %}
+                <video class="gallery-img" muted>
+                    <source src="{{ item.file.url }}" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+                {% else %}
+                <img src="{{ item.file.url }}" class="gallery-img">
+                {% endif %}
+    
+                <div class="gallery-overlay">
+                    <button class="btn btn-outline-light" onclick="openSanjuMediaModal('{{ item.file.url }}', '{{ item.file.url|is_video }}')">
+                        <i class="fas fa-eye me-2"></i>View
+                    </button>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-images fa-3x text-muted mb-3"></i>
+                <h5>No photos yet</h5>
+                {% if request.user == profile.user %}
+                <p class="text-muted">Upload your first photo</p>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createPostModal">
+                    Upload Photo
+                </button>
+                {% else %}
+                <p class="text-muted">This user hasn't uploaded any photos yet</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+
+        <!-- About Tab -->
+        <div class="tab-pane fade" id="about">
+            <div class="about-section">
+                <h5 class="mb-4"><i class="fas fa-info-circle me-2 text-primary"></i>About</h5>
+
+                <div class="about-item">
+                    <i class="fas fa-birthday-cake"></i>
+                    <div class="about-item-content">
+                        <small>Birthday</small>
+                        <p>{{ profile.dob|date:"F j, Y"|default:"Not specified" }}</p>
+                    </div>
+                </div>
+
+                <div class="about-item">
+                    <i class="fas fa-venus-mars"></i>
+                    <div class="about-item-content">
+                        <small>Gender</small>
+                        <p>{{ profile.get_gender_display|default:"Not specified" }}</p>
+                    </div>
+                </div>
+
+                <div class="about-item">
+                    <i class="fas fa-calendar-alt"></i>
+                    <div class="about-item-content">
+                        <small>Joined</small>
+                        <p>{{ user.date_joined|date:"F Y" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Profile Modal -->
+<div class="modal fade" id="editProfileModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Profile</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editProfileForm" method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-control" name="full_name" value="{{ profile.full_name }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Date of Birth</label>
+                            <input type="date" class="form-control" name="dob" value="{{ profile.dob|date:'Y-m-d' }}">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Bio</label>
+                        <textarea class="form-control" name="bio" rows="3">{{ profile.bio }}</textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <select class="form-select" name="gender">
+                                <option value="">Select Gender</option>
+                                <option value="M" {% if profile.gender == "M" %}selected{% endif %}>Male</option>
+                                <option value="F" {% if profile.gender == "F" %}selected{% endif %}>Female</option>
+                                <option value="O" {% if profile.gender == "O" %}selected{% endif %}>Other</option>
+                            </select>
+                            
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Profile Picture</label>
+                            <input type="file" class="form-control" name="profile_pic">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" form="editProfileForm" class="btn btn-primary">Save Changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create Post Modal -->
+<div class="modal fade" id="createPostModal" tabindex="-1" data-bs-backdrop="static"
+    aria-labelledby="createPostModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="btn btn-back" onclick="handleModalClose()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h5 class="modal-title" id="createPostModalLabel">Create Post</h5>
+                <button type="button" class="btn-close-custom" onclick="handleModalClose()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <form id="postForm" method="POST" enctype="multipart/form-data" action="{% url 'create_post' %}">
+                    {% csrf_token %}
+
+                    <div class="d-flex align-items-center mb-3">
+                        <a href="{% url 'view_profile' user_id=user.id %}">
+                            <img src="{% if profile.profile_pic %}{{ profile.profile_pic.url }}{% else %}{% static 'img/default_profile.png' %}{% endif %}"
+                                class="profile-pic me-3">
+                        </a>
+                        <p style="font-weight: 600; font-size: 20px; margin: 0;">
+                            {{ profile.full_name }}
+                        </p>
+                    </div>
+
+                    <textarea id="postContent" name="content" class="form-control mb-3" rows="5"
+                        placeholder="What's on your mind?" required></textarea>
+
+                    <div id="mediaPreview" class="mb-3 d-flex flex-wrap gap-2"></div>
+
+                    <div class="mb-3">
+                        <button type="button" class="btn btn-outline-primary"
+                            onclick="document.getElementById('mediaInput').click()">
+                            <i class="fas fa-images me-2"></i>Add Photo/Video
+                        </button>
+                        <input type="file" id="mediaInput" name="media" class="d-none" accept="image/*, video/*"
+                            multiple>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary" id="postButton">Post</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="mediaPreviewModal" class="custom-media-modal" onclick="closeMediaModal(event)">
+    <span class="close-btn" onclick="closeMediaModal(event)">&times;</span>
+    <div class="media-content" id="previewMediaContainer"></div>
+</div>
+
+
+<script>
+    
+    // Like functionality
+    document.querySelectorAll('.like-btn').forEach(button => {
+        button.addEventListener('click', function () {
+            const postId = this.getAttribute('data-post-id');
+
+            fetch(`/like/${postId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'Content-Type': 'application/json'
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        const icon = this.querySelector('i');
+                        const countElement = this.querySelector('.like-count');
+
+                        if (data.action === 'liked') {
+                            icon.classList.remove('far');
+                            icon.classList.add('fas', 'text-danger');
+                        } else {
+                            icon.classList.remove('fas', 'text-danger');
+                            icon.classList.add('far');
+                        }
+
+                        if (countElement) {
+                            countElement.textContent = data.like_count;
+                        }
+                    }
+                });
+        });
+    });
+
+    // Comment form toggle
+    function toggleCommentForm(button) {
+        const form = button.closest('.post_card').querySelector('.comment-form');
+        form.classList.toggle('hidden');
+    }
+
+    // Submit comment
+    document.querySelectorAll('.submit-comment').forEach(button => {
+        button.addEventListener('click', function () {
+            const postId = this.getAttribute('data-post-id');
+            const commentInput = document.getElementById(`commentInput-${postId}`);
+            const commentText = commentInput.value.trim();
+
+            if (commentText) {
+                fetch(`/comment/${postId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        content: commentText
+                    })
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'success') {
+                            commentInput.value = '';
+                            const commentCount = document.querySelector(`.comment-btn[data-post-id="${postId}"] .comment-count`);
+                            if (commentCount) {
+                                commentCount.textContent = parseInt(commentCount.textContent) + 1;
+                            }
+                        }
+                    });
+            }
+        });
+    });
+
+    // Handle enter key in comment input
+    document.querySelectorAll('.comment-form input').forEach(input => {
+        input.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                const postId = this.id.split('-')[1];
+                document.querySelector(`.submit-comment[data-post-id="${postId}"]`).click();
+            }
+        });
+    });
+
+    function openSanjuMediaModal(url, isVideo) {
+    const container = document.getElementById('previewMediaContainer');
+    container.innerHTML = '';
+
+    if (isVideo === 'True') {
+        const video = document.createElement('video');
+        video.src = url;
+        video.controls = true;
+        video.autoplay = true;
+        container.appendChild(video);
+    } else {
+        const img = document.createElement('img');
+        img.src = url;
+        container.appendChild(img);
+    }
+
+    document.getElementById('mediaPreviewModal').style.display = 'flex';
+}
+
+// Close on clicking close icon or outside the image
+function closeMediaModal(event) {
+    const modal = document.getElementById('mediaPreviewModal');
+    if (event.target === modal || event.target.classList.contains('close-btn')) {
+        modal.style.display = 'none';
+        document.getElementById('previewMediaContainer').innerHTML = '';
+    }
+}
+
+
+    // Media upload functionality
+    let existingFiles = [];
+
+    document.getElementById('mediaInput').addEventListener('change', function (event) {
+        const mediaPreview = document.getElementById('mediaPreview');
+        const files = event.target.files;
+
+        // Clear previous previews
+        mediaPreview.innerHTML = '';
+
+        // Display all files
+        Array.from(files).forEach((file, i) => {
+            const fileType = file.type.split('/')[0]; // 'image' or 'video'
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const mediaElement = document.createElement('div');
+                mediaElement.className = 'position-relative';
+                mediaElement.style.width = '100px';
+                mediaElement.style.height = '100px';
+
+                if (fileType === 'image') {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.className = 'img-fluid rounded';
+                    img.style.width = '100%';
+                    img.style.height = '100%';
+                    img.style.objectFit = 'cover';
+                    mediaElement.appendChild(img);
+
+                    // Add remove button
+                    const removeBtn = document.createElement('button');
+                    removeBtn.className = 'btn btn-danger btn-sm position-absolute top-0 end-0';
+                    removeBtn.innerHTML = '<i class="fas fa-times"></i>';
+                    removeBtn.onclick = () => removeMedia(i);
+                    mediaElement.appendChild(removeBtn);
+                } else {
+                    const video = document.createElement('video');
+                    video.src = e.target.result;
+                    video.controls = true;
+                    video.className = 'img-fluid rounded';
+                    video.style.width = '100%';
+                    video.style.height = '100%';
+                    video.style.objectFit = 'cover';
+                    mediaElement.appendChild(video);
+                }
+
+                mediaPreview.appendChild(mediaElement);
+            };
+            reader.readAsDataURL(file);
+        });
+
+        existingFiles = Array.from(files);
+    });
+
+    function removeMedia(index) {
+        existingFiles.splice(index, 1);
+
+        // Update the file input
+        const dataTransfer = new DataTransfer();
+        existingFiles.forEach(file => dataTransfer.items.add(file));
+        document.getElementById('mediaInput').files = dataTransfer.files;
+
+        // Refresh the preview
+        document.getElementById('mediaInput').dispatchEvent(new Event('change'));
+    }
+
+    // Modal close handling
+    function handleModalClose() {
+        const textarea = document.getElementById('postContent');
+        const hasContent = textarea.value.trim().length > 0 || existingFiles.length > 0;
+
+        if (hasContent) {
+            if (confirm('Are you sure you want to discard this post?')) {
+                resetPostForm();
+                bootstrap.Modal.getInstance(document.getElementById('createPostModal')).hide();
+            }
+        } else {
+            bootstrap.Modal.getInstance(document.getElementById('createPostModal')).hide();
+        }
+    }
+
+    function resetPostForm() {
+        document.getElementById('postContent').value = '';
+        document.getElementById('mediaPreview').innerHTML = '';
+        document.getElementById('mediaInput').value = '';
+        existingFiles = [];
+    }
+
+    // Initialize modal close buttons
+    document.querySelector('.btn-close-custom').onclick = handleModalClose;
+    document.querySelector('.btn-back').onclick = handleModalClose;
+
+    // Profile Image Change
+    document.getElementById('profilePicInput')?.addEventListener('change', function () {
+        const file = this.files[0];
+        if (file) {
+            const formData = new FormData();
+            formData.append('profile_pic', file);
+            formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+
+            fetch('{% url "update_profile_pic" %}', {
+                method: 'POST',
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        document.getElementById('editableProfilePic').src = data.new_pic_url;
+                    }
+                });
+        }
+    });
+
+    // Bio Inline Save
+    function saveBio(element) {
+        const newBio = element.innerText.trim();
+        const userId = element.dataset.userId;
+
+        fetch('{% url "update_bio" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({
+                bio: newBio
+            })
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status !== 'success') {
+                    alert('Error saving bio');
+                }
+            });
+    }
+
+      
+// Carousel functionality
+function prevSlide(carouselId) {
+    const carousel = document.getElementById(carouselId);
+    const items = carousel.querySelectorAll('.carousel-item');
+    const indicators = carousel.querySelectorAll('.indicator');
+    let activeIndex = 0;
+    
+    items.forEach((item, index) => {
+        if (item.classList.contains('active')) {
+            activeIndex = index;
+            item.classList.remove('active');
+            indicators[index].classList.remove('active');
+        }
+    });
+    
+    const newIndex = (activeIndex - 1 + items.length) % items.length;
+    items[newIndex].classList.add('active');
+    indicators[newIndex].classList.add('active');
+}
+
+function nextSlide(carouselId) {
+    const carousel = document.getElementById(carouselId);
+    const items = carousel.querySelectorAll('.carousel-item');
+    const indicators = carousel.querySelectorAll('.indicator');
+    let activeIndex = 0;
+    
+    items.forEach((item, index) => {
+        if (item.classList.contains('active')) {
+            activeIndex = index;
+            item.classList.remove('active');
+            indicators[index].classList.remove('active');
+        }
+    });
+    
+    const newIndex = (activeIndex + 1) % items.length;
+    items[newIndex].classList.add('active');
+    indicators[newIndex].classList.add('active');
+}
+
+function goToSlide(carouselId, index) {
+    const carousel = document.getElementById(carouselId);
+    const items = carousel.querySelectorAll('.carousel-item');
+    const indicators = carousel.querySelectorAll('.indicator');
+    
+    items.forEach(item => item.classList.remove('active'));
+    indicators.forEach(indicator => indicator.classList.remove('active'));
+    
+    items[index].classList.add('active');
+    indicators[index].classList.add('active');
+}
+
+// Add touch support for mobile
+document.querySelectorAll('.post-media-carousel').forEach(carousel => {
+    let touchStartX = 0;
+    let touchEndX = 0;
+    
+    carousel.addEventListener('touchstart', e => {
+        touchStartX = e.changedTouches[0].screenX;
+    }, {passive: true});
+    
+    carousel.addEventListener('touchend', e => {
+        touchEndX = e.changedTouches[0].screenX;
+        handleSwipe(carousel.id);
+    }, {passive: true});
+    
+    function handleSwipe(carouselId) {
+        if (touchEndX < touchStartX - 50) {
+            nextSlide(carouselId); // Swipe left
+        } else if (touchEndX > touchStartX + 50) {
+            prevSlide(carouselId); // Swipe right
+        }
+    }
+});
+
+</script>
+
+{% endblock %}

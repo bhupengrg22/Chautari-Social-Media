@@ -1,0 +1,25 @@
+# Model weights and training artifacts
+*.hdf5
+*.h5
+logs/
+
+# Dev tools and build stuff
+.vscode/
+__pycache__/
+dist/
+build/
+*.egg-info
+
+# Ignore full images folder EXCEPT ReadMe
+images/**
+!images/ReadMe.md
+
+# Visual Studio solutions or local setup (optional)
+# Ignore your custom training launcher script
+training/train_best_models.cmd
+
+# 🚫 REMOVE or COMMENT this line to allow actual model code to be committed:
+# NSFWModel/**
+
+# Optional: Ignore large pre-trained model folders if unnecessary
+trained_models/

@@ -1,0 +1,11 @@
+<!-- create_group.html -->
+<form method="POST">
+    {% csrf_token %}
+    <input name="name" placeholder="Group name" required />
+    <label>Select members:</label>
+    {% for user in all_users %}
+      <input type="checkbox" name="users" value="{{ user.id }}">{{ user.username }}<br>
+    {% endfor %}
+    <button type="submit">Create Group</button>
+  </form>
+  

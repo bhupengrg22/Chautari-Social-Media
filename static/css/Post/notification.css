@@ -1,0 +1,87 @@
+/* Notification Dropdown Styling */
+.notification-dropdown {
+    width: 350px; /* Fixed width */
+    max-height: 400px; /* Max height for vertical scrolling */
+    overflow-y: auto; /* Enable vertical scrolling */
+    overflow-x: hidden; /* Hide horizontal scrolling */
+    background: #6a14eb;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    padding: 10px;
+}
+
+/* Ensure text stays inside */
+.notification-dropdown .dropdown-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px;
+    margin: 5px 0;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    font-size: 14px;
+    cursor: pointer;
+    white-space: normal; /* Ensure text wraps */
+    word-wrap: break-word; /* Allow text to break properly */
+    overflow-wrap: break-word; /* Avoid overflow */
+    width: 100%; /* Full width */
+}
+
+/* Unread Notifications - Bold & Highlighted */
+.notification-dropdown .dropdown-item.unread {
+    font-weight: bold;
+    background: rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+}
+
+/* Read Notifications - Normal Font */
+.notification-dropdown .dropdown-item.read {
+    font-weight: normal;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+/* Hover Effect */
+.notification-dropdown .dropdown-item:hover {
+    background: rgba(255, 255, 255, 0.3);
+    color: #fff;
+}
+
+/* Divider Styling */
+.notification-dropdown .dropdown-divider {
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Badge Notification */
+.notification-badge {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    font-size: 12px;
+    padding: 3px 6px;
+    border-radius: 50%;
+}
+
+/* Notification Time */
+.notification-time {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.7);
+    margin-left: 10px;
+}
+
+/* Ensure links fit within the modal */
+.notification-message {
+    flex: 1; /* Allow the message to take available space */
+    white-space: normal; /* Allow text wrapping */
+    overflow-wrap: break-word; /* Prevent overflow */
+    max-width: 250px; /* Restrict width to avoid overflow */
+}
+.dropdown-item.unread {
+    font-weight: bold;
+  }
+  
+  .dropdown-item.read {
+    font-weight: normal;
+
+  }
+  

@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Reports Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Base styles same as dashboard.html */
+        :root {
+            --primary: #6a14eb;
+            --primary-light: #8a45ff;
+            --primary-dark: #4d00b8;
+            --bg-dark: #121218;
+            --bg-darker: #0c0c12;
+            --bg-card: #1e1e2a;
+            --text-light: #f0f0f0;
+            --text-muted: #a0a0a8;
+            --success: #00c853;
+            --warning: #ffab00;
+            --danger: #ff1744;
+            --border-radius: 12px;
+            --sidebar-width: 260px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles (same as dashboard.html) */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--bg-darker);
+            padding: 20px 0;
+            height: 100vh;
+            position: fixed;
+            border-right: 1px solid rgba(106, 20, 235, 0.1);
+        }
+
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            margin-bottom: 20px;
+        }
+
+        .sidebar-header h2 {
+            color: var(--primary);
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-header h2 i {
+            font-size: 1.8rem;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0 10px;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: var(--border-radius);
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-menu a:hover {
+            background-color: rgba(106, 20, 235, 0.1);
+            color: var(--text-light);
+        }
+
+        .sidebar-menu a.active {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 15px rgba(106, 20, 235, 0.3);
+        }
+
+        .sidebar-menu a i {
+            margin-right: 12px;
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 20px;
+        }
+
+        /* Navbar Styles (same as dashboard.html) */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            background-color: var(--bg-card);
+            border-radius: var(--border-radius);
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background-color: var(--bg-dark);
+            border-radius: 30px;
+            padding: 8px 15px;
+            width: 400px;
+        }
+
+        .search-bar input {
+            background: transparent;
+            border: none;
+            color: var(--text-light);
+            padding: 5px 10px;
+            width: 100%;
+            outline: none;
+        }
+
+        .search-bar i {
+            color: var(--text-muted);
+        }
+
+        .navbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .notification-bell, .profile-icon {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .notification-bell i, .profile-icon i {
+            font-size: 1.3rem;
+            color: var(--text-muted);
+            transition: color 0.3s;
+        }
+
+        .notification-bell:hover i, .profile-icon:hover i {
+            color: var(--text-light);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: var(--danger);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .profile-icon img {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+        }
+
+        /* Page Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            font-size: 1.8rem;
+        }
+
+        .page-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: var(--border-radius);
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-light);
+            box-shadow: 0 5px 15px rgba(106, 20, 235, 0.4);
+        }
+
+        .btn-outline {
+            background: none;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background-color: rgba(106, 20, 235, 0.1);
+        }
+
+        /* Report Filter Tabs */
+        .report-filter-tabs {
+            display: flex;
+            background-color: var(--bg-card);
+            border-radius: var(--border-radius);
+            padding: 8px;
+            margin-bottom: 20px;
+        }
+
+        .report-filter-tabs button {
+            flex: 1;
+            background: none;
+            border: none;
+            padding: 10px;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .report-filter-tabs button.active {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        /* Reports Table */
+        .table-container {
+            background-color: var(--bg-card);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .report-table th {
+            text-align: left;
+            padding: 15px;
+            color: var(--text-muted);
+            font-weight: 500;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .report-table td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .report-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .report-table tr:hover td {
+            background-color: rgba(106, 20, 235, 0.05);
+        }
+
+        .report-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .report-user img {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .report-type {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .type-spam {
+            background-color: rgba(255, 171, 0, 0.1);
+            color: var(--warning);
+        }
+
+        .type-abuse {
+            background-color: rgba(255, 23, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .type-harassment {
+            background-color: rgba(106, 20, 235, 0.1);
+            color: var(--primary);
+        }
+
+        .type-other {
+            background-color: rgba(160, 160, 168, 0.1);
+            color: var(--text-muted);
+        }
+
+        .report-status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-pending {
+            background-color: rgba(255, 171, 0, 0.1);
+            color: var(--warning);
+        }
+
+        .status-reviewed {
+            background-color: rgba(0, 200, 83, 0.1);
+            color: var(--success);
+        }
+
+        .status-dismissed {
+            background-color: rgba(160, 160, 168, 0.1);
+            color: var(--text-muted);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .action-btn.view {
+            color: var(--primary);
+        }
+
+        .action-btn.view:hover {
+            background-color: rgba(106, 20, 235, 0.1);
+        }
+
+        .action-btn.resolve {
+            color: var(--success);
+        }
+
+        .action-btn.resolve:hover {
+            background-color: rgba(0, 200, 83, 0.1);
+        }
+
+        .action-btn.dismiss {
+            color: var(--danger);
+        }
+
+        .action-btn.dismiss:hover {
+            background-color: rgba(255, 23, 68, 0.1);
+        }
+
+        /* Pagination */
+        .table-pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .pagination-info {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .pagination-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .pagination-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: none;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .pagination-btn:hover {
+            background-color: rgba(106, 20, 235, 0.1);
+            border-color: var(--primary);
+        }
+
+        .pagination-btn.active {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .pagination-btn.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Responsive Styles (same as dashboard.html) */
+        @media (max-width: 1200px) {
+            .sidebar {
+                width: 80px;
+                overflow: hidden;
+            }
+
+            .sidebar-header h2 span, .sidebar-menu a span {
+                display: none;
+            }
+
+            .sidebar-menu a {
+                justify-content: center;
+                padding: 15px 0;
+            }
+
+            .sidebar-menu a i {
+                margin-right: 0;
+                font-size: 1.3rem;
+            }
+
+            .main-content {
+                margin-left: 80px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .search-bar {
+                width: 200px;
+            }
+
+            .report-filter-tabs {
+                flex-wrap: wrap;
+            }
+
+            .report-filter-tabs button {
+                flex: 1 0 50%;
+                margin-bottom: 5px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .search-bar {
+                display: none;
+            }
+
+            .navbar {
+                padding: 15px;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .page-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .btn {
+                flex: 1;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2><i class="fas fa-fire"></i> <span>SocialPulse</span></h2>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a></li>
+            <li><a href="users.html"><i class="fas fa-users"></i> <span>Users</span></a></li>
+            <li><a href="posts.html"><i class="fas fa-newspaper"></i> <span>Posts</span></a></li>
+            <li><a href="comments.html"><i class="fas fa-comments"></i> <span>Comments</span></a></li>
+            <li><a href="messages.html"><i class="fas fa-envelope"></i> <span>Messages</span></a></li>
+            <li><a href="reports.html" class="active"><i class="fas fa-flag"></i> <span>Reports</span></a></li>
+            <li><a href="communities.html"><i class="fas fa-users"></i> <span>Communities</span></a></li>
+            <li><a href="events.html"><i class="fas fa-calendar-alt"></i> <span>Events</span></a></li>
+            <li><a href="notifications.html"><i class="fas fa-bell"></i> <span>Notifications</span></a></li>
+            <li><a href="analytics.html"><i class="fas fa-chart-line"></i> <span>Analytics</span></a></li>
+            <li><a href="settings.html"><i class="fas fa-cog"></i> <span>Settings</span></a></li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Navbar -->
+        <div class="navbar">
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search reports...">
+            </div>
+            <div class="navbar-actions">
+                <div class="notification-bell">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">3</span>
+                </div>
+                <div class="profile-icon">
+                    <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Admin Profile">
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Content -->
+        <div class="page-header">
+            <h1>Reports Management</h1>
+            <div class="page-actions">
+                <button class="btn btn-outline">
+                    <i class="fas fa-filter"></i>
+                    <span>Filters</span>
+                </button>
+                <button class="btn btn-primary">
+                    <i class="fas fa-download"></i>
+                    <span>Export</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Report Filter Tabs -->
+        <div class="report-filter-tabs">
+            <button class="active">All Reports</button>
+            <button>Pending</button>
+            <button>Reviewed</button>
+            <button>Dismissed</button>
+            <button>Spam</button>
+            <button>Abuse</button>
+        </div>
+
+        <!-- Reports Table -->
+        <div class="table-container">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>Reported By</th>
+                        <th>Content</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="report-user">
+                                <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="User Avatar">
+                                <span>Sarah Johnson</span>
+                            </div>
+                        </td>
+                        <td>Post: "Check out this product..."</td>
+                        <td><span class="report-type type-spam">Spam</span></td>
+                        <td><span class="report-status status-pending">Pending</span></td>
+                        <td>2 hours ago</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="action-btn view" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="action-btn resolve" title="Resolve">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                                <button class="action-btn dismiss" title="Dismiss">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="report-user">
+                                <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="User Avatar">
+                                <span>Michael Chen</span>
+                            </div>
+                        </td>
+                        <td>Comment: "This is offensive..."</td>
+                        <td><span class="report-type type-abuse">Abuse</span></td>
+                        <td><span class="report-status status-reviewed">Reviewed</span></td>
+                        <td>5 hours ago</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="action-btn view" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="action-btn resolve" title="Resolve">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                                <button class="action-btn dismiss" title="Dismiss">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="report-user">
+                                <img src="https://randomuser.me/api/portraits/women/68.jpg" alt="User Avatar">
+                                <span>Emma Wilson</span>
+                            </div>
+                        </td>
+                        <td>User: "John Doe"</td>
+                        <td><span class="report-type type-harassment">Harassment</span></td>
+                        <td><span class="report-status status-pending">Pending</span></td>
+                        <td>1 day ago</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="action-btn view" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="action-btn resolve" title="Resolve">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                                <button class="action-btn dismiss" title="Dismiss">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="report-user">
+                                <img src="https://randomuser.me/api/portraits/men/75.jpg" alt="User Avatar">
+                                <span>David Kim</span>
+                            </div>
+                        </td>
+                        <td>Post: "Controversial opinion..."</td>
+                        <td><span class="report-type type-other">Other</span></td>
+                        <td><span class="report-status status-dismissed">Dismissed</span></td>
+                        <td>2 days ago</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="action-btn view" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="action-btn resolve" title="Resolve">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                                <button class="action-btn dismiss" title="Dismiss">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="report-user">
+                                <img src="https://randomuser.me/api/portraits/women/23.jpg" alt="User Avatar">
+                                <span>Lisa Rodriguez</span>
+                            </div>
+                        </td>
+                        <td>Message: "Inappropriate content"</td>
+                        <td><span class="report-type type-abuse">Abuse</span></td>
+                        <td><span class="report-status status-reviewed">Reviewed</span></td>
+                        <td>3 days ago</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="action-btn view" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="action-btn resolve" title="Resolve">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                                <button class="action-btn dismiss" title="Dismiss">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Pagination -->
+            <div class="table-pagination">
+                <div class="pagination-info">
+                    Showing 1 to 5 of 87 reports
+                </div>
+                <div class="pagination-controls">
+                    <button class="pagination-btn disabled">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button class="pagination-btn active">1</button>
+                    <button class="pagination-btn">2</button>
+                    <button class="pagination-btn">3</button>
+                    <button class="pagination-btn">4</button>
+                    <button class="pagination-btn">5</button>
+                    <button class="pagination-btn">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

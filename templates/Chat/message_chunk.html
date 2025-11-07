@@ -1,0 +1,45 @@
+
+    {% for msg in messages %}
+    <div class="message {% if msg.sender == request.user %}sent{% else %}received{% endif %}" data-msg-id="{{ msg.id }}">
+      {% if not msg.sender == request.user %}
+        <div class="message-sender-info">
+          {% if room.is_group %}
+            <a href="{% url 'view_profile' msg.sender.id %}" class="sender-avatar">
+              {% if msg.sender.profile.profile_pic %}
+                <img src="{{ msg.sender.profile.profile_pic.url }}" alt="{{ msg.sender.profile.full_name }}">
+              {% else %}
+                <div class="avatar-placeholder small">{{ msg.sender.profile.full_name|first|upper }}</div>
+              {% endif %}
+            </a>
+            <span class="sender-name">{{ msg.sender.profile.full_name }}</span>
+          {% else %}
+            <a href="{% url 'view_profile' msg.sender.id %}" class="sender-avatar">
+              {% if msg.sender.profile.profile_pic %}
+                <img src="{{ msg.sender.profile.profile_pic.url }}" alt="{{ msg.sender.profile.full_name }}">
+              {% else %}
+                <div class="avatar-placeholder small">{{ msg.sender.profile.full_name|first|upper }}</div>
+              {% endif %}
+            </a>
+          {% endif %}
+        </div>
+      {% endif %}
+      
+      <div class="message-content">
+        {{ msg.content }}
+        <div class="message-time">
+          {{ msg.timestamp|time }}
+          {% if msg.sender == request.user %}
+            <span class="message-status"
+              data-read-users="{% for u in msg.seen_by_others %}{{ u.profile.full_name }}{% if not forloop.last %}, {% endif %}{% endfor %}">
+              {% if msg.seen_by_others %}
+                <i class="fas fa-check-double read show-read-list"></i>
+              {% else %}
+                <i class="fas fa-check"></i>
+              {% endif %}
+            </span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+ 

@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Post Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Base styles same as dashboard.html */
+        :root {
+            --primary: #6a14eb;
+            --primary-light: #8a45ff;
+            --primary-dark: #4d00b8;
+            --bg-dark: #121218;
+            --bg-darker: #0c0c12;
+            --bg-card: #1e1e2a;
+            --text-light: #f0f0f0;
+            --text-muted: #a0a0a8;
+            --success: #00c853;
+            --warning: #ffab00;
+            --danger: #ff1744;
+            --border-radius: 12px;
+            --sidebar-width: 260px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles (same as dashboard.html) */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--bg-darker);
+            padding: 20px 0;
+            height: 100vh;
+            position: fixed;
+            border-right: 1px solid rgba(106, 20, 235, 0.1);
+        }
+
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            margin-bottom: 20px;
+        }
+
+        .sidebar-header h2 {
+            color: var(--primary);
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-header h2 i {
+            font-size: 1.8rem;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0 10px;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: var(--border-radius);
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-menu a:hover {
+            background-color: rgba(106, 20, 235, 0.1);
+            color: var(--text-light);
+        }
+
+        .sidebar-menu a.active {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 15px rgba(106, 20, 235, 0.3);
+        }
+
+        .sidebar-menu a i {
+            margin-right: 12px;
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 20px;
+        }
+
+        /* Navbar Styles (same as dashboard.html) */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            background-color: var(--bg-card);
+            border-radius: var(--border-radius);
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background-color: var(--bg-dark);
+            border-radius: 30px;
+            padding: 8px 15px;
+            width: 400px;
+        }
+
+        .search-bar input {
+            background: transparent;
+            border: none;
+            color: var(--text-light);
+            padding: 5px 10px;
+            width: 100%;
+            outline: none;
+        }
+
+        .search-bar i {
+            color: var(--text-muted);
+        }
+
+        .navbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .notification-bell, .profile-icon {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .notification-bell i, .profile-icon i {
+            font-size: 1.3rem;
+            color: var(--text-muted);
+            transition: color 0.3s;
+        }
+
+        .notification-bell:hover i, .profile-icon:hover i {
+            color: var(--text-light);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: var(--danger);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .profile-icon img {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+        }
+
+        /* Page Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            font-size: 1.8rem;
+        }
+
+        .page-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: var(--border-radius);
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-light);
+            box-shadow: 0 5px 15px rgba(106, 20, 235, 0.4);
+        }
+
+        .btn-outline {
+            background: none;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background-color: rgba(106, 20, 235, 0.1);
+        }
+
+        /* Post Filter Tabs */
+        .post-filter-tabs {
+            display: flex;
+            background-color: var(--bg-card);
+            border-radius: var(--border-radius);
+            padding: 8px;
+            margin-bottom: 20px;
+        }
+
+        .post-filter-tabs button {
+            flex: 1;
+            background: none;
+            border: none;
+            padding: 10px;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .post-filter-tabs button.active {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        /* Post Cards */
+        .post-card {
+            background-color: var(--bg-card);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .post-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .post-user img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .post-user-info h4 {
+            font-size: 0.95rem;
+            margin-bottom: 3px;
+        }
+
+        .post-user-info p {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .post-status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-published {
+            background-color: rgba(0, 200, 83, 0.1);
+            color: var(--success);
+        }
+
+        .status-pending {
+            background-color: rgba(255, 171, 0, 0.1);
+            color: var(--warning);
+        }
+
+        .status-flagged {
+            background-color: rgba(255, 23, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .post-content {
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .post-media {
+            margin-bottom: 15px;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+        }
+
+        .post-media img {
+            width: 100%;
+            max-height: 300px;
+            object-fit: cover;
+            border-radius: var(--border-radius);
+        }
+
+        .post-stats {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .post-stat {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .post-actions {
+            display: flex;
+            gap: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 15px;
+        }
+
+        .post-action-btn {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .post-action-btn.approve {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .post-action-btn.approve:hover {
+            background-color: #00b34a;
+        }
+
+        .post-action-btn.reject {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        .post-action-btn.reject:hover {
+            background-color: #e6163d;
+        }
+
+        .post-action-btn.edit {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .post-action-btn.edit:hover {
+            background-color: var(--primary-light);
+        }
+
+        .post-action-btn.delete {
+            background: none;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+        }
+
+        .post-action-btn.delete:hover {
+            background-color: rgba(255, 23, 68, 0.1);
+        }
+
+        /* Pagination */
+        .table-pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .pagination-info {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .pagination-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .pagination-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: none;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .pagination-btn:hover {
+            background-color: rgba(106, 20, 235, 0.1);
+            border-color: var(--primary);
+        }
+
+        .pagination-btn.active {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .pagination-btn.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Responsive Styles (same as dashboard.html) */
+        @media (max-width: 1200px) {
+            .sidebar {
+                width: 80px;
+                overflow: hidden;
+            }
+
+            .sidebar-header h2 span, .sidebar-menu a span {
+                display: none;
+            }
+
+            .sidebar-menu a {
+                justify-content: center;
+                padding: 15px 0;
+            }
+
+            .sidebar-menu a i {
+                margin-right: 0;
+                font-size: 1.3rem;
+            }
+
+            .main-content {
+                margin-left: 80px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .search-bar {
+                width: 200px;
+            }
+
+            .post-filter-tabs {
+                flex-wrap: wrap;
+            }
+
+            .post-filter-tabs button {
+                flex: 1 0 50%;
+                margin-bottom: 5px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .search-bar {
+                display: none;
+            }
+
+            .navbar {
+                padding: 15px;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .page-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .btn {
+                flex: 1;
+                justify-content: center;
+            }
+
+            .post-actions {
+                flex-wrap: wrap;
+            }
+
+            .post-action-btn {
+                flex: 1;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2><i class="fas fa-fire"></i> <span>SocialPulse</span></h2>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a></li>
+            <li><a href="users.html"><i class="fas fa-users"></i> <span>Users</span></a></li>
+            <li><a href="posts.html" class="active"><i class="fas fa-newspaper"></i> <span>Posts</span></a></li>
+            <li><a href="comments.html"><i class="fas fa-comments"></i> <span>Comments</span></a></li>
+            <li><a href="messages.html"><i class="fas fa-envelope"></i> <span>Messages</span></a></li>
+            <li><a href="reports.html"><i class="fas fa-flag"></i> <span>Reports</span></a></li>
+            <li><a href="communities.html"><i class="fas fa-users"></i> <span>Communities</span></a></li>
+            <li><a href="events.html"><i class="fas fa-calendar-alt"></i> <span>Events</span></a></li>
+            <li><a href="notifications.html"><i class="fas fa-bell"></i> <span>Notifications</span></a></li>
+            <li><a href="analytics.html"><i class="fas fa-chart-line"></i> <span>Analytics</span></a></li>
+            <li><a href="settings.html"><i class="fas fa-cog"></i> <span>Settings</span></a></li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Navbar -->
+        <div class="navbar">
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search posts...">
+            </div>
+            <div class="navbar-actions">
+                <div class="notification-bell">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">3</span>
+                </div>
+                <div class="profile-icon">
+                    <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Admin Profile">
+                </div>
+            </div>
+        </div>
+
+        <!-- Posts Content -->
+        <div class="page-header">
+            <h1>Post Management</h1>
+            <div class="page-actions">
+                <button class="btn btn-outline">
+                    <i class="fas fa-filter"></i>
+                    <span>Filters</span>
+                </button>
+                <button class="btn btn-primary">
+                    <i class="fas fa-plus"></i>
+                    <span>Create Post</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Post Filter Tabs -->
+        <div class="post-filter-tabs">
+            <button class="active">All Posts</button>
+            <button>Published</button>
+            <button>Pending</button>
+            <button>Flagged</button>
+            <button>Featured</button>
+        </div>
+
+        <!-- Post Cards -->
+        <div class="post-card">
+            <div class="post-header">
+                <div class="post-user">
+                    <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="User Avatar">
+                    <div class="post-user-info">
+                        <h4>Sarah Johnson</h4>
+                        <p>@sarahj · 2 hours ago</p>
+                    </div>
+                </div>
+                <span class="post-status status-published">Published</span>
+            </div>
+            <div class="post-content">
+                <p>Just launched our new product! Check out the amazing features we've been working on for the past year. So excited to share this with all of you! #ProductLaunch #Innovation</p>
+            </div>
+            <div class="post-media">
+                <img src="https://source.unsplash.com/random/800x400/?product" alt="Post Media">
+            </div>
+            <div class="post-stats">
+                <div class="post-stat">
+                    <i class="fas fa-heart"></i>
+                    <span>1,243</span>
+                </div>
+                <div class="post-stat">
+                    <i class="fas fa-comment"></i>
+                    <span>189</span>
+                </div>
+                <div class="post-stat">
+                    <i class="fas fa-share"></i>
+                    <span>56</span>
+                </div>
+            </div>
+            <div class="post-actions">
+                <button class="post-action-btn edit">
+                    <i class="fas fa-edit"></i>
+                    <span>Edit</span>
+                </button>
+                <button class="post-action-btn delete">
+                    <i class="fas fa-trash"></i>
+                    <span>Delete</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="post-card">
+            <div class="post-header">
+                <div class="post-user">
+                    <img src="https://randomuser.me/api/portraits/men/75.jpg" alt="User Avatar">
+                    <div class="post-user-info">
+                        <h4>David Kim</h4>
+                        <p>@davidk · 5 hours ago</p>
+                    </div>
+                </div>
+                <span class="post-status status-flagged">Flagged</span>
+            </div>
+            <div class="post-content">
+                <p>This is some controversial content that has been flagged by multiple users for violating community guidelines. Needs moderator review.</p>
+            </div>
+            <div class="post-stats">
+                <div class="post-stat">
+                    <i class="fas fa-heart"></i>
+                    <span>32</span>
+                </div>
+                <div class="post-stat">
+                    <i class="fas fa-comment"></i>
+                    <span>14</span>
+                </div>
+                <div class="post-stat">
+                    <i class="fas fa-share"></i>
+                    <span>2</span>
+                </div>
+            </div>
+            <div class="post-actions">
+                <button class="post-action-btn approve">
+                    <i class="fas fa-check"></i>
+                    <span>Approve</span>
+                </button>
+                <button class="post-action-btn reject">
+                    <i class="fas fa-times"></i>
+                    <span>Reject</span>
+                </button>
+                <button class="post-action-btn edit">
+                    <i class="fas fa-edit"></i>
+                    <span>Edit</span>
+                </button>
+                <button class="post-action-btn delete">
+                    <i class="fas fa-trash"></i>
+                    <span>Delete</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="post-card">
+            <div class="post-header">
+                <div class="post-user">
+                    <img src="https://randomuser.me/api/portraits/women/23.jpg" alt="User Avatar">
+                    <div class="post-user-info">
+                        <h4>Lisa Rodriguez</h4>
+                        <p>@lisar · 1 day ago</p>
+                    </div>
+                </div>
+                <span class="post-status status-pending">Pending</span>
+            </div>
+            <div class="post-content">
+                <p>Check out this amazing sunset from my hike yesterday! Nature never fails to amaze me with its beauty. #Nature #Photography #Sunset</p>
+            </div>
+            <div class="post-media">
+                <img src="https://source.unsplash.com/random/800x400/?sunset" alt="Post Media">
+            </div>
+            <div class="post-stats">
+                <div class="post-stat">
+                    <i class="fas fa-heart"></i>
+                    <span>452</span>
+                </div>
+                <div class="post-stat">
+                    <i class="fas fa-comment"></i>
+                    <span>42</span>
+                </div>
+                <div class="post-stat">
+                    <i class="fas fa-share"></i>
+                    <span>18</span>
+                </div>
+            </div>
+            <div class="post-actions">
+                <button class="post-action-btn approve">
+                    <i class="fas fa-check"></i>
+                    <span>Approve</span>
+                </button>
+                <button class="post-action-btn reject">
+                    <i class="fas fa-times"></i>
+                    <span>Reject</span>
+                </button>
+                <button class="post-action-btn edit">
+                    <i class="fas fa-edit"></i>
+                    <span>Edit</span>
+                </button>
+                <button class="post-action-btn delete">
+                    <i class="fas fa-trash"></i>
+                    <span>Delete</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="table-pagination">
+            <div class="pagination-info">
+                Showing 1 to 3 of 156,892 posts
+            </div>
+            <div class="pagination-controls">
+                <button class="pagination-btn disabled">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button class="pagination-btn active">1</button>
+                <button class="pagination-btn">2</button>
+                <button class="pagination-btn">3</button>
+                <button class="pagination-btn">4</button>
+                <button class="pagination-btn">5</button>
+                <button class="pagination-btn">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

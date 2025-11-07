@@ -1,0 +1,275 @@
+{%load static%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OTP Verification</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            max-width: 400px;
+            width: 100%;
+            padding: 40px;
+            background-color: #fff;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .logo {
+            margin-bottom: 40px;
+        }
+
+        .logo img {
+            width: 200px;
+        }
+
+        h2 {
+            color: #6a14eb;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+
+        p {
+            color: #555;
+            font-size: 16px;
+            margin-bottom: 30px;
+        }
+
+        .otp-boxes {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .otp-box {
+            width: 45px;
+            height: 50px;
+            font-size: 24px;
+            text-align: center;
+            border: 2px solid #6a14eb;
+            border-radius: 8px;
+            outline: none;
+            background-color: #f9f9f9;
+            transition: border-color 0.3s ease, background-color 0.3s ease;
+        }
+
+        .otp-box:focus {
+            border-color: #6a14eb;
+            background-color: #f3f3f3;
+        }
+
+        input[type="submit"] {
+            background-color: #6a14eb;
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: background-color 0.3s ease;
+        }
+
+        input[type="submit"]:hover {
+            background-color: #560fbe;
+        }
+
+        .resend-otp {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #6a14eb;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .resend-otp:hover {
+            color: #560fbe;
+        }
+
+        .back-link {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #555;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            color: #6a14eb;
+        }
+
+        .msg {
+            color: red;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        .progress-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+            padding: 0 20px;
+        }
+
+        .progress-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .progress-step .circle {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #fff;
+            transition: background-color 0.3s;
+        }
+
+        /* .progress-step.active .circle {
+            background-color: #6a14eb;
+        } */
+
+        .progress-step.completed .circle {
+            background-color: #6a14eb;
+        }
+
+        .progress-step.completed .circle::after {
+            content: '\2713'; /* Checkmark symbol */
+            font-size: 12px;
+        }
+        .progress-step.pending .circle {
+            background-color: #6a14eb;
+        }
+
+        .progress-step .label {
+            font-size: 12px;
+            color: #555;
+            margin-top: 5px;
+        }
+
+        .progress-line {
+            flex: 1;
+            height: 2px;
+            background-color: #ddd;
+            margin: 0 10px;
+            position: relative;
+        }
+
+        .progress-line.completed {
+            background-color: #6a14eb;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Logo Section -->
+        <div class="logo">
+            <img src="{%static 'img/banner.png'%}" alt="Chautari Logo"> <!-- Replace with your logo path -->
+        </div>
+
+        <h2>OTP Verification</h2>
+        <p>Please enter the OTP sent to your email to verify your account.</p>
+
+        <!-- OTP Input Boxes -->
+        <form method="POST">
+            {% csrf_token %}
+            <div class="otp-boxes">
+                <input type="text" class="otp-box" maxlength="1" name="otp1" required oninput="moveFocus(this, 'otp2')" onkeydown="moveBack(this, event, 'otp1')" />
+                <input type="text" class="otp-box" maxlength="1" name="otp2" required oninput="moveFocus(this, 'otp3')" onkeydown="moveBack(this, event, 'otp1')" />
+                <input type="text" class="otp-box" maxlength="1" name="otp3" required oninput="moveFocus(this, 'otp4')" onkeydown="moveBack(this, event, 'otp2')" />
+                <input type="text" class="otp-box" maxlength="1" name="otp4" required oninput="moveFocus(this, 'otp5')" onkeydown="moveBack(this, event, 'otp3')" />
+                <input type="text" class="otp-box" maxlength="1" name="otp5" required oninput="moveFocus(this, 'otp6')" onkeydown="moveBack(this, event, 'otp4')" />
+                <input type="text" class="otp-box" maxlength="1" name="otp6" required onkeydown="moveBack(this, event, 'otp5')" />
+            </div>
+            <input type="submit" value="Verify OTP" style="margin-bottom: 20px;">
+        </form>
+<!-- 
+       # Resend OTP Link
+        <div class="resend-otp" onclick="resendOTP()" style="margin-bottom: 10px;">Resend OTP</div> -->
+
+        <!-- Back Link -->
+        <a href="{% url 'login_view' %}" class="back-link">Back to Login</a>
+
+
+        <!-- Error Message -->
+        {% if msg %}
+            <p class="msg">{{ msg }}</p>
+        {% endif %}
+        <!-- Progress Bar -->
+        <div class="progress-bar">
+            <div class="progress-step completed">
+                <div class="circle"></div>
+                <div class="label">Register</div>
+            </div>
+            <div class="progress-line completed"></div>
+            <div class="progress-step pending">
+                <div class="circle"></div>
+                <div class="label">Verify OTP</div>
+            </div>
+            <div class="progress-line"></div>
+            <div class="progress-step active">
+                <div class="circle"></div>
+                <div class="label">Profile</div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Function to move focus to the next OTP input
+        function moveFocus(currentElement, nextElementId) {
+            if (currentElement.value.length === 1) {
+                const nextElement = document.querySelector(`[name=${nextElementId}]`);
+                if (nextElement) {
+                    nextElement.focus();
+                }
+            }
+        }
+
+        // Function to move focus to the previous OTP input on backspace
+        function moveBack(currentElement, event, previousElementId) {
+            if (event.key === 'Backspace' && currentElement.value === '') {
+                const prevElement = document.querySelector(`[name=${previousElementId}]`);
+                if (prevElement) {
+                    prevElement.focus();
+                }
+            }
+        }
+
+        // Restrict input to only numbers and prevent non-numeric input
+        document.querySelectorAll('.otp-box').forEach(function (input) {
+            input.addEventListener('input', function (e) {
+                // Allow only numbers and clear the input if non-numeric is entered
+                if (!/\d/.test(e.target.value)) {
+                    e.target.value = '';
+                }
+            });
+        });
+
+        function resendOTP() {
+            alert("OTP has been resent to your email.");
+            // You can add AJAX call here to resend OTP
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,309 @@
+{%load static%}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="autoplay" content="allowed">
+
+    <title>Chautari</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="shortcut icon" href="{%static 'img/logo.png'%}" type="image/x-icon">
+    <link rel="stylesheet" href="{%static 'css/_base_style.css'%}">
+    <link rel="stylesheet" href="{%static 'css/index_style.css'%}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,100..900;1,100..900&family=Oswald:wght@200..700&family=Quicksand:wght@300..700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{%static 'css/Post/view_post.css'%}">
+    <link rel="stylesheet" href="{%static 'css/Post/notification.css'%}">
+    <link rel="stylesheet" href="{%static 'css/Post/post_detail.css'%}">
+    <link rel="stylesheet" href="{% static 'css/chat.css' %}">
+    <link rel="stylesheet" href="{% static 'css/room_partial.css' %}">
+
+
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-md navbar-dark" style="margin-bottom: 70px;">
+        <div class="container-fluid">
+            <!-- Logo -->
+            <a class="navbar-brand" href="{%url 'index'%}">
+                <img src="{%static 'img/logo.png'%}" alt="Chautari Logo">
+                Chautari
+            </a>
+            <div class="search-container-smaller">
+                <div class="search-form-smaller">
+                    <input type="search" id="searchInput" placeholder="Search..." aria-label="Search">
+                    <button type="submit" id="searchButton"><i class="fas fa-search"></i></button>
+                </div>
+            </div>
+
+            <!-- Toggler Button -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Nav Items -->
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <!-- Search Bar -->
+                <!-- <div class="search-container">
+                    <div class="search-form">
+                        <input type="search" id="searchInput" placeholder="Search..." aria-label="Search">
+                        <button type="submit" id="searchButton"><i class="fas fa-search"></i></button>
+                    </div>
+                </div> -->
+
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'index' %}active{% endif %}"
+                            href="{%url 'index'%}">
+                            <i class="fas fa-home"></i>
+                            <span class="menu_name">Home</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'messenger' %}active{% endif %}"
+                            href="{% url 'messenger' %}">
+                            <i class="fas fa-comment-dots"></i>
+                            <span class="menu_name">Messenger</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{%url 'explore_circles'%}">
+                            <i class="fas fa-users"></i>
+                            <span class="menu_name">Communities</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="events.html">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span class="menu_name">Events</span>
+                        </a>
+                    </li>
+                    <!-- Notification Icon with Badge -->
+                    <!-- Notification Dropdown -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="notificationDropdown" role="button"
+                            data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-bell"></i>
+                            <span class="menu_name">Notifications</span>
+                            <span class="badge bg-danger notification-badge" style="display:none;">0</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end notification-dropdown"
+                            aria-labelledby="notificationDropdown">
+                            <li class="dropdown-header">Notifications</li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <div class="notification-list">
+                                <li class="dropdown-item text-center"><a href="#" class="text-primary">Loading...</a>
+                                </li>
+                            </div>
+                        </ul>
+                    </li>
+                    <!-- Dropdown Menu -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button"
+                            data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-bars"></i>
+                            <span class="menu_name">Menu</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+                            <li><a class="dropdown-item" href="{% url 'view_profile' user_id=user.id %}"><i
+                                        class="fas fa-user"></i>Profile</a></li>
+                            <li><a class="dropdown-item" href="settings.html"><i class="fas fa-cog"></i>Settings</a>
+                            </li>
+                            <li><a class="dropdown-item" href="{%url 'explore_circles'%}"><i
+                                        class="fas fa-users"></i>Communities</a></li>
+                            <li><a class="dropdown-item" href="messages.html"><i
+                                        class="fas fa-envelope"></i>Messages</a></li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="#"
+                                    onclick="document.getElementById('logout-form').submit();">
+                                    <i class="fas fa-sign-out-alt"></i> Logout
+                                </a>
+                                <form id="logout-form" method="POST" action="{% url 'logout_view' %}"
+                                    style="display: none;">
+                                    {% csrf_token %}
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Content Block -->
+    {% block content %}
+    {% endblock %}
+    <!-- Bottom Navigation Bar for Small Devices -->
+    <div class="bottom-nav-container d-block d-sm-none">
+        <div class="bottom-nav-items d-flex justify-content-around align-items-center bg-dark py-2">
+            <!-- Home -->
+            <a class="bottom-nav-link {% if request.resolver_match.url_name == 'index' %}active{% endif %}"
+                href="{% url 'index' %}">
+                <i class="fas fa-home bottom-nav-icon"></i>
+            </a>
+
+            <!-- Messenger -->
+            <a class="bottom-nav-link {% if request.resolver_match.url_name == 'messenger' %}active{% endif %}"
+                href="{% url 'messenger' %}">
+                <i class="fas fa-comment-dots bottom-nav-icon"></i>
+            </a>
+
+            <!-- Notifications -->
+            <a class="bottom-nav-link" href="{% url 'mobile_notifications' %}">
+                <i class="fas fa-bell bottom-nav-icon"></i>
+                <span class="notification-badge-sm bg-danger badge rounded-pill" style="display: none;">0</span>
+            </a>
+
+            <a class="bottom-nav-link {% if request.resolver_match.url_name == 'events' %}active{% endif %}"
+                href="{% url 'events' %}">
+                <i class="fas fa-calendar-alt bottom-nav-icon"></i>
+            </a>
+
+            <!-- Dropdown Menu -->
+            <div class="dropdown">
+                <a class="bottom-nav-link dropdown-toggle" href="#" role="button" id="mobileDropdown"
+                    data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fas fa-bars bottom-nav-icon"></i>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="mobileDropdown">
+                    <li><a class="dropdown-item" href="{% url 'view_profile' user_id=user.id %}"><i
+                                class="fas fa-user"></i> Profile</a></li>
+                    <li><a class="dropdown-item" href="settings.html"><i class="fas fa-cog"></i> Settings</a></li>
+                    <li><a class="dropdown-item" href="{%url 'explore_circles'%}">
+                            <i class="fas fa-users"></i>Communities</a></li>
+                    <li><a class="dropdown-item" href="messages.html"><i class="fas fa-envelope"></i> Messages</a></li>
+                    <li>
+                        <hr class="dropdown-divider">
+                    </li>
+                    <li>
+                        <a class="dropdown-item" href="#" onclick="document.getElementById('logout-form').submit();">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                        <form id="logout-form" method="POST" action="{% url 'logout_view' %}" style="display: none;">
+                            {% csrf_token %}
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+     <!-- Incoming Call Modal -->
+<div id="incoming-call-modal" class="modal-container" style="display: none;">
+  <div class="modal-content" style="text-align: center;">
+    <h3 id="caller-name-text">Someone is calling...</h3>
+    <div style="margin-top: 20px;">
+      <button id="accept-call-btn" class="btn btn-success" style="margin-right: 10px;">
+        <i class="fas fa-phone"></i> Accept
+      </button>
+      <button id="decline-call-btn" class="btn btn-danger">
+        <i class="fas fa-phone-slash"></i> Decline
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Missed Call Modal -->
+<div id="missed-call-modal" class="modal-container" style="display: none;">
+  <div class="modal-content" style="text-align: center;">
+    <h3 id="missed-caller-name">Missed call</h3>
+    <button id="callback-btn" class="btn btn-primary mt-3">
+      <i class="fas fa-phone"></i> Call Back
+    </button>
+    <button class="btn btn-secondary" onclick="document.getElementById('missed-call-modal').style.display='none'">
+        Close
+      </button>
+  </div>
+</div>
+</div>
+
+
+<style>
+.modal-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.65);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.modal-content {
+  background: #fff;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+</style>
+
+    {% if messages %}
+    <div id="toast-container">
+        {% for message in messages %}
+        <div class="moderation-toast {{ message.tags }}">
+            <span class="toast-icon">
+                {% if message.tags == 'success' %}
+                ✅
+                {% elif message.tags == 'error' %}
+                ❌
+                {% elif message.tags == 'info' %}
+                ℹ️
+                {% elif message.tags == 'warning' %}
+                ⚠️
+                {% else %}
+                🔔
+                {% endif %}
+            </span>
+            <span class="toast-message">{{ message }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    <script>
+
+
+
+        // Auto fade out after 4 seconds
+        setTimeout(() => {
+            const toasts = document.querySelectorAll('.moderation-toast');
+            toasts.forEach(toast => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 500); // Remove after fade
+            });
+        }, 4000);
+    </script>
+    {% endif %}
+    <!-- Bootstrap JS -->
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+        crossorigin="anonymous"></script>
+    <script src="https://download.agora.io/sdk/release/AgoraRTC_N.js"></script>
+    <script>
+    window.currentUserId = "{{ request.user.id }}";
+</script>
+
+    <script src="{% static 'js/global_socket.js' %}"></script>
+    <script src="{%static 'js/_base.js'%}"></script>
+    <script src="{%static 'js/index_min.js'%}"></script>
+    <script src="{%static 'js/Post/comment_like.js'%}"></script>
+    <script src="{%static 'js/Post/notification.js'%}"></script>
+    <script src="{% static 'js/Post/post_detail.js' %}"></script>
+
+</body>
+
+</html>

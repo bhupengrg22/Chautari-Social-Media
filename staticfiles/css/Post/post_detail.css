@@ -1,0 +1,362 @@
+
+
+    /* Global Font & Background */
+    body {
+        font-family: 'Arial', sans-serif;
+        background-color: #fafafa;
+        color: #333;
+        margin: 0;
+        padding: 0;
+    }
+
+    /* Container */
+    .view-post-container {
+        max-width: 700px;
+        margin: 0 auto;
+        padding-top: 70px;
+    }
+
+    /* Post Card */
+    .view-post-card {
+        background-color: #fff;
+        border-radius: 12px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        position: relative; /* <-- NEW: to allow “view more” button to float inside it if desired */
+    }
+
+    /* Post Header */
+    .view-post-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+    }
+
+    .view-post-user-info {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+    }
+
+    .view-post-profile-pic {
+        width: 50px;
+        height: 50px;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 2px solid #e6e6e6;
+    }
+
+    .view-post-user-name {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 600;
+    }
+
+    .view-post-date {
+        margin: 0;
+        font-size: 0.875rem;
+        color: #666;
+    }
+
+    /* Post Options Icon */
+    .view-post-options {
+        position: relative;
+        cursor: pointer;
+        font-size: 1.2rem;
+        color: #999;
+    }
+
+    .view-post-options:hover {
+        color: #333;
+    }
+
+    /* Post Content */
+    .view-post-caption {
+        font-size: 1rem;
+        line-height: 1.6;
+        margin-bottom: 1rem;
+    }
+
+    /* Post Media */
+    .view-post-media {
+        margin-bottom: 1rem;
+    }
+
+    .view-post-img {
+        width: 100%;
+        height: auto;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: transform 0.3s;
+    }
+
+    .view-post-img:hover {
+        transform: scale(1.02);
+    }
+
+    /* Post Actions */
+    .view-post-actions {
+        display: flex;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    /* Like Button & Like Count */
+    .view-post-like-btn {
+        background: #fff;
+        border: none;
+        outline: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 1rem;
+        padding: 0.4rem 0.8rem;
+        border-radius: 8px;
+        transition: background 0.2s, transform 0.2s;
+    }
+
+    .view-post-like-btn:hover {
+        background: #f0f0f0;
+        transform: translateY(-2px);
+    }
+
+    .view-post-like-btn i {
+        font-size: 1.2rem;
+    }
+
+    .view-post-like-btn .view-post-like-count {
+        font-size: 0.95rem;
+        color: #555;
+    }
+
+    .view-post-like-modal-trigger {
+        text-decoration: none;
+        color: #555;
+    }
+
+    .view-post-like-modal-trigger:hover {
+        text-decoration: underline;
+    }
+
+    /* Comment Button Styles */
+.view-comment-btn {
+    background: #fff;
+    border: none;
+    outline: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 1rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 8px;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.view-comment-btn:hover {
+    background: #f0f0f0;
+    transform: translateY(-2px);
+}
+
+.view-comment-btn i {
+    font-size: 1.2rem;
+}
+
+.view-comment-btn .comment-count {
+    font-size: 0.95rem;
+    color: #555;
+}
+
+
+    /* Comments Section */
+    .view-post-comments-section {
+        margin-top: 1.5rem;
+    }
+
+    .view-post-comments-section h5 {
+        font-size: 1.1rem;
+        margin-bottom: 1rem;
+        font-weight: 600;
+    }
+
+    .view-post-comment {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.8rem;
+        margin-bottom: 1rem;
+    }
+
+    .view-post-comment-pic {
+        width: 40px;
+        height: 40px;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 2px solid #e6e6e6;
+    }
+
+    .view-post-comment-body {
+        background-color: #f3f3f3;
+        padding: 0.5rem 0.8rem;
+        border-radius: 10px;
+        max-width: 500px;
+        width: 100%;
+    }
+
+    .view-post-comment-username {
+        margin: 0;
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin-bottom: 0.2rem;
+    }
+
+    .view-post-comment-text {
+        margin: 0;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        padding-left: 10px;
+    }
+
+    /* NEW: comment time */
+    .view-post-comment-time {
+        font-size: 0.75rem;
+        color: #888;
+        margin-top: 2px;
+        display: flex;
+        justify-content: end;
+    }
+
+    /* Comment Input */
+    .view-post-comment-form {
+        display: flex;
+        align-items: center;
+        border-radius: 10px;
+        padding: 0.5rem;
+        background-color: #fff;
+        border: 2px solid #ddd;
+    }
+
+    .view-post-comment-input {
+        font-size: 0.95rem;
+        color: #333;
+        padding: 0.5rem;
+        width: 100%;
+        border: none;
+        outline: none;
+    }
+
+    .view-post-comment-input::placeholder {
+        color: #aaa;
+    }
+
+    .view-post-submit-comment {
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 1.2rem;
+        margin-left: 0.5rem;
+        transition: transform 0.2s, color 0.2s;
+    }
+
+    .view-post-submit-comment:hover {
+        color: #6a5acd;
+        transform: scale(1.1);
+    }
+
+    /* Modal Styles */
+    .modal-content {
+        border-radius: 10px;
+    }
+
+    .modal-header {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .modal-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+    }
+
+    .btn-close {
+        background: none;
+        border: none;
+        font-size: 1.2rem;
+    }
+
+    .view-post-liker-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .view-post-liker-pic {
+        width: 35px;
+        height: 35px;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 1px solid #e6e6e6;
+    }
+
+    /* NEW OR MODIFIED: “View More Comments” floating style */
+    .view-post-more-comments-container {
+        position: sticky;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        background-color: transparent;
+        text-align: center;
+        margin-top: 1rem;
+        /* You can also try position: fixed; if you want it pinned to the window */
+    }
+
+    .view-post-more-comments-btn {
+        background-color: #6a5acd;
+        color: #fff;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        border: none;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.2s;
+    }
+
+    .view-post-more-comments-btn:hover {
+        background-color: #7b6fe6;
+        transform: translateY(-2px);
+    }
+
+    /* Responsive Tweaks */
+    @media (max-width: 575.9px) {
+        .view-post-card {
+            padding: 1rem;
+        }
+
+        .view-post-profile-pic {
+            width: 40px;
+            height: 40px;
+        }
+
+        .view-post-user-name {
+            font-size: 0.95rem;
+        }
+
+        .view-post-date {
+            font-size: 0.8rem;
+        }
+
+        .view-post-like-btn {
+            font-size: 0.9rem;
+        }
+
+        .view-post-comment-body {
+            font-size: 0.85rem;
+        }
+        .view-post-comment-body {
+            max-width: 250px;
+            width: 100%;
+        }
+    }
+

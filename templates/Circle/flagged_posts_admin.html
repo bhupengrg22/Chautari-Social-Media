@@ -1,0 +1,468 @@
+{% extends '_base.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block content %}
+<div class="container-fluid py-4 mt-5" style="margin: 70px 0;">
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-10 col-xl-8">
+      <!-- Header Section -->
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+        <div class="d-flex flex-column flex-md-row align-items-md-center gap-3">
+          <div>
+            <h2 class="mb-1">
+              <i class="fas fa-flag text-danger me-2"></i>
+              Flagged Content Review
+            </h2>
+            <p class="text-muted mb-0">Circle: <span class="fw-bold text-primary">{{ circle.name }}</span></p>
+          </div>
+          
+          <!-- Filter Dropdown -->
+          <div class="dropdown">
+            <button class="btn btn-outline-secondary dropdown-toggle" type="button" id="filterDropdown" data-bs-toggle="dropdown">
+              <i class="fas fa-filter me-1"></i> Filter
+            </button>
+            <ul class="dropdown-menu">
+              <li><h6 class="dropdown-header">Filter by Reason</h6></li>
+              <li><a class="dropdown-item" href="?reason=spam">Spam</a></li>
+              <li><a class="dropdown-item" href="?reason=inappropriate">Inappropriate</a></li>
+              <li><a class="dropdown-item" href="?reason=harassment">Harassment</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="?">Clear Filters</a></li>
+            </ul>
+          </div>
+        </div>
+        
+        <div class="d-flex align-items-center gap-3">
+          <span class="badge bg-danger rounded-pill px-3 py-2">
+            <i class="fas fa-flag me-1"></i> {{ flagged_posts|length }} Flagged
+          </span>
+        </div>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="input-group mb-4 shadow-sm">
+        <span class="input-group-text bg-white border-end-0">
+          <i class="fas fa-search text-muted"></i>
+        </span>
+        <input type="text" id="flaggedSearch" class="form-control border-start-0" placeholder="Search flagged content...">
+        <button class="btn btn-outline-secondary" type="button" id="clearSearch">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      {% if flagged_posts %}
+      <!-- Flagged Posts List -->
+      <div class="row g-4">
+        <div class="col-12">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <small class="text-muted">Showing {{ flagged_posts|length }} items</small>
+            <div class="dropdown">
+              <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" id="sortDropdown" data-bs-toggle="dropdown">
+                <i class="fas fa-sort me-1"></i> Sort by
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item sort-option" href="#" data-sort="newest">Newest First</a></li>
+                <li><a class="dropdown-item sort-option" href="#" data-sort="oldest">Oldest First</a></li>
+                <li><a class="dropdown-item sort-option" href="#" data-sort="reporter">By Reporter</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        {% for item in flagged_posts %}
+        <div class="col-12 flagged-item" data-created="{{ item.created_at|date:'U' }}" data-reporter="{{ item.reported_by.profile.full_name|default:'Anonymous'|lower }}">
+          <div class="card border-start border-3 border-danger shadow-sm hover-shadow-lg transition-all">
+            <div class="card-header bg-light-danger bg-opacity-10 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center">
+              <div class="d-flex align-items-center mb-2 mb-sm-0">
+                <img src="{{ item.profile_pic|default:'/static/img/default_profile.png' }}"
+                     class="rounded-circle me-3" width="50" height="50" style="object-fit: cover;">
+                <div>
+                  <h6 class="mb-0 d-flex align-items-center">
+                    {{ item.full_name }}
+                    {% if item.reported_by %}
+                    <span class="badge bg-info ms-2" data-bs-toggle="tooltip" title="Reported by {{ item.reported_by.profile.full_name }}">
+                      <i class="fas fa-user-secret me-1"></i>
+                    </span>
+                    {% endif %}
+                  </h6>
+                  <div class="text-muted small">
+                    <span><i class="far fa-clock me-1"></i>{{ item.created_at|timesince }} ago</span>
+                    <span class="mx-2">•</span>
+                    <span class="fw-bold text-danger">
+                      <i class="fas fa-flag me-1"></i>{{ item.reason|title }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div class="dropdown align-self-start align-self-sm-center">
+                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                  <i class="fas fa-ellipsis-v"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  <li><a class="dropdown-item" href="{% url 'approve_flagged_post_admin' item.post.id %}">
+                    <i class="fas fa-check-circle text-success me-2"></i> Approve Post
+                  </a></li>
+                  <li><a class="dropdown-item" href="{% url 'reject_flagged_post_admin' item.post.id %}">
+                    <i class="fas fa-trash-alt text-danger me-2"></i> Remove Post
+                  </a></li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#userActionsModal-{{ item.post.id }}">
+                    <i class="fas fa-user-cog me-2"></i> User Actions
+                  </a></li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="card-body">
+              {% if item.text %}
+              <div class="alert alert-light border mb-3">
+                <div class="d-flex justify-content-between align-items-start">
+                  <p class="mb-0">{{ item.text|truncatechars:150 }}</p>
+                  <button class="btn btn-sm btn-outline-primary ms-2" data-bs-toggle="collapse" data-bs-target="#fullText-{{ item.post.id }}">
+                    <i class="fas fa-expand"></i>
+                  </button>
+                </div>
+                <div class="collapse mt-2" id="fullText-{{ item.post.id }}">
+                  <div class="card card-body bg-light">
+                    {{ item.text }}
+                  </div>
+                </div>
+              </div>
+              {% endif %}
+
+              {% if item.media_files %}
+              <div id="carousel-{{ item.post.id }}" class="carousel slide mb-3" data-bs-ride="carousel">
+                <div class="carousel-inner rounded-3 overflow-hidden">
+                  {% for media in item.media_files %}
+                  <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                    {% if media.file.url|is_video %}
+                    <div class="ratio ratio-16x9">
+                      <video controls class="bg-dark">
+                        <source src="{{ media.file.url }}" type="video/mp4">
+                        Your browser does not support the video tag.
+                      </video>
+                    </div>
+                    {% else %}
+                    <img src="{{ media.file.url }}" 
+                         class="d-block w-100" 
+                         alt="Flagged content media"
+                         style="max-height: 500px; object-fit: contain;">
+                    {% endif %}
+                  </div>
+                  {% endfor %}
+                </div>
+                {% if item.media_files|length > 1 %}
+                <button class="carousel-control-prev" type="button" data-bs-target="#carousel-{{ item.post.id }}" data-bs-slide="prev">
+                  <span class="carousel-control-prev-icon bg-dark rounded-circle p-2 p-sm-3"></span>
+                  <span class="visually-hidden">Previous</span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#carousel-{{ item.post.id }}" data-bs-slide="next">
+                  <span class="carousel-control-next-icon bg-dark rounded-circle p-2 p-sm-3"></span>
+                  <span class="visually-hidden">Next</span>
+                </button>
+                {% endif %}
+              </div>
+              {% endif %}
+            </div>
+
+            <div class="card-footer bg-white d-flex flex-column flex-sm-row justify-content-between align-items-sm-center">
+              <div>
+                <small class="text-muted">
+                  <i class="far fa-calendar-alt me-1"></i>Flagged on {{ item.created_at|date:"M j, Y g:i a" }}
+                </small>
+                {% if item.reported_by %}
+                <small class="text-muted ms-3">
+                  <i class="fas fa-user me-1"></i>Reported by {{ item.reported_by.profile.full_name }}
+                </small>
+                {% endif %}
+              </div>
+              <div class="d-flex gap-2 w-100 w-sm-auto mt-2 mt-sm-0">
+                <a href="{% url 'approve_flagged_post_admin' item.post.id %}" class="btn btn-success flex-grow-1 flex-sm-grow-0">
+                  <i class="fas fa-check me-1"></i> Approve
+                </a>
+                <a href="{% url 'reject_flagged_post_admin' item.post.id %}" class="btn btn-outline-danger flex-grow-1 flex-sm-grow-0">
+                  <i class="fas fa-trash me-1"></i> Remove
+                </a>
+                <a href="#" class="btn btn-outline-primary flex-grow-1 flex-sm-grow-0" data-bs-toggle="modal" data-bs-target="#postDetailsModal-{{ item.post.id }}">
+                  <i class="fas fa-info-circle me-1"></i> Details
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- User Actions Modal -->
+          <div class="modal fade" id="userActionsModal-{{ item.post.id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+              <div class="modal-content">
+                <div class="modal-header bg-light">
+                  <h5 class="modal-title">Actions for {{ item.full_name }}</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                 <!-- User Actions Modal Buttons -->
+<a href="{% url 'warn_user' item.post.user.id circle.id %}" class="btn btn-outline-warning text-start">
+  <i class="fas fa-comment-slash me-2"></i> Send Warning
+</a>
+
+<a href="{% url 'restrict_user_7_days' item.post.user.id circle.id %}" class="btn btn-outline-secondary text-start">
+  <i class="fas fa-user-lock me-2"></i> Restrict User (7 days)
+</a>
+
+<a href="{% url 'ban_user_from_circle' item.post.user.id circle.id %}" class="btn btn-outline-danger text-start">
+  <i class="fas fa-user-slash me-2"></i> Suspend User (Ban)
+</a>
+
+                  </div>
+                  <hr>
+                  <div class="small text-muted">
+                    <p><i class="fas fa-info-circle me-2"></i>User has been flagged {{ item.user.flags.count }} times</p>
+                    <p><i class="fas fa-clock me-2"></i>Member since {{ item.user.date_joined|date:"M Y" }}</p>
+                  </div>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Post Details Modal -->
+          <div class="modal fade" id="postDetailsModal-{{ item.post.id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+              <div class="modal-content">
+                <div class="modal-header bg-light">
+                  <h5 class="modal-title">Flag Details</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                  <div class="row mb-4">
+                    <div class="col-md-6">
+                      <div class="d-flex align-items-center">
+                        <img src="{{ item.profile_pic|default:'/static/img/default_profile.png' }}" 
+                             class="rounded-circle me-3" width="60" height="60">
+                        <div>
+                          <h6 class="mb-0">{{ item.full_name }}</h6>
+                          <small class="text-muted">Posted {{ item.created_at|timesince }} ago</small>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="d-flex flex-column">
+                        <span class="badge bg-danger mb-2 align-self-start">{{ item.reason|title }}</span>
+                        {% if item.reported_by %}
+                        <small class="text-muted">
+                          <i class="fas fa-user-secret me-1"></i>Reported by {{ item.reported_by.profile.full_name }}
+                        </small>
+                        {% endif %}
+                      </div>
+                    </div>
+                  </div>
+                  
+                  {% if item.text %}
+                  <div class="card mb-4">
+                    <div class="card-body">
+                      <h6 class="card-title">Content</h6>
+                      <p>{{ item.text }}</p>
+                    </div>
+                  </div>
+                  {% endif %}
+                  
+                  <div class="alert alert-warning">
+                    <h6><i class="fas fa-exclamation-triangle me-2"></i>Review Guidelines</h6>
+                    <ul class="mb-0 small">
+                      <li>Does this content violate our community guidelines?</li>
+                      <li>Is this content inappropriate for this circle?</li>
+                      <li>Would reasonable people find this content offensive?</li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                  <a href="{% url 'approve_flagged_post_admin' item.post.id %}" class="btn btn-success">
+                    <i class="fas fa-check me-1"></i> Approve
+                  </a>
+                  <a href="{% url 'reject_flagged_post_admin' item.post.id %}" class="btn btn-danger">
+                    <i class="fas fa-trash me-1"></i> Remove
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <!-- Empty State -->
+      <div class="text-center py-5 my-5">
+        <div class="mb-4">
+          <i class="fas fa-check-circle fa-4x text-success"></i>
+        </div>
+        <h3 class="fw-light">No Flagged Content</h3>
+        <p class="text-muted">You're all caught up. No flagged content to review at this time.</p>
+        <a href="{% url 'circle_admin_dashboard' circle.id %}" class="btn btn-outline-primary mt-3">
+          <i class="fas fa-arrow-left me-2"></i> Back to Dashboard
+        </a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<style>
+  .bg-light-danger {
+    background-color: rgba(220, 53, 69, 0.05);
+  }
+  
+  .card {
+    transition: all 0.3s ease;
+  }
+  
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.1);
+  }
+  
+  .hover-shadow-lg:hover {
+    box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.175) !important;
+  }
+  
+  .transition-all {
+    transition: all 0.3s ease;
+  }
+  
+  /* Animation for flagged items */
+  .flagged-item {
+    animation: fadeInUp 0.5s ease forwards;
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  
+  @keyframes fadeInUp {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 575.98px) {
+    .container-fluid {
+      padding-left: 15px;
+      padding-right: 15px;
+    }
+    
+    .card-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    
+    .dropdown {
+      align-self: flex-end;
+      margin-top: 0.5rem;
+    }
+    
+    .card-footer div {
+      width: 100%;
+    }
+    
+    .card-footer .btn {
+      flex: 1;
+    }
+  }
+  
+  @media (min-width: 576px) and (max-width: 991.98px) {
+    .container-fluid {
+      padding-left: 25px;
+      padding-right: 25px;
+    }
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Initialize tooltips
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+      return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+    
+    // Search functionality
+    const searchInput = document.getElementById('flaggedSearch');
+    const clearSearch = document.getElementById('clearSearch');
+    const flaggedItems = document.querySelectorAll('.flagged-item');
+    
+    if (searchInput) {
+      searchInput.addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase();
+        
+        flaggedItems.forEach(item => {
+          const text = item.textContent.toLowerCase();
+          if (text.includes(searchTerm)) {
+            item.style.display = 'block';
+          } else {
+            item.style.display = 'none';
+          }
+        });
+      });
+      
+      clearSearch.addEventListener('click', function() {
+        searchInput.value = '';
+        flaggedItems.forEach(item => {
+          item.style.display = 'block';
+        });
+      });
+    }
+    
+    // Sorting functionality
+    const sortOptions = document.querySelectorAll('.sort-option');
+    sortOptions.forEach(option => {
+      option.addEventListener('click', function(e) {
+        e.preventDefault();
+        const sortType = this.getAttribute('data-sort');
+        const container = document.querySelector('.row.g-4');
+        const items = Array.from(document.querySelectorAll('.flagged-item'));
+        
+        items.sort((a, b) => {
+          if (sortType === 'newest') {
+            return parseInt(b.getAttribute('data-created')) - parseInt(a.getAttribute('data-created'));
+          } else if (sortType === 'oldest') {
+            return parseInt(a.getAttribute('data-created')) - parseInt(b.getAttribute('data-created'));
+          } else if (sortType === 'reporter') {
+            const nameA = a.getAttribute('data-reporter');
+            const nameB = b.getAttribute('data-reporter');
+            return nameA.localeCompare(nameB);
+          }
+          return 0;
+        });
+        
+        // Re-append sorted items
+        items.forEach(item => {
+          container.appendChild(item);
+        });
+      });
+    });
+    
+    // Animate items in sequence
+    const items = document.querySelectorAll('.flagged-item');
+    items.forEach((item, index) => {
+      item.style.animationDelay = `${index * 0.1}s`;
+    });
+  });
+  
+  document.addEventListener("DOMContentLoaded", function () {
+    const observer = new MutationObserver(() => {
+      // Failsafe: clean backdrop if modal stuck
+      const modals = document.querySelectorAll('.modal.show');
+      const backdrops = document.querySelectorAll('.modal-backdrop');
+
+      if (!modals.length && backdrops.length) {
+        document.body.classList.remove('modal-open');
+        backdrops.forEach(b => b.remove());
+      }
+    });
+
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
+</script>
+{% endblock %}

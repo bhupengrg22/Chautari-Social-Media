@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Verified</title>
+    <style>
+        /* General Styles */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* Popup Wrapper */
+        .popup__wrapper {
+            position: relative;
+            background-color: white;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border-radius: 16px;
+            animation: popIn 0.5s ease-in-out;
+            transform-origin: center;
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* Background Text */
+        .bg__text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 120px;
+            font-weight: 900;
+            color: #f0f0f0;
+            opacity: 0.3;
+            z-index: -1;
+            white-space: nowrap;
+            animation: float 6s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translate(-50%, -50%) translateY(0);
+            }
+            50% {
+                transform: translate(-50%, -50%) translateY(-20px);
+            }
+        }
+
+        /* Content Styles */
+        .container h1 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .container p {
+            font-size: 16px;
+            margin-bottom: 20px;
+            color: #555;
+        }
+
+        /* Button Styles */
+        .button {
+            background-color: #6a14eb;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .button:hover {
+            background-color: #5a10d1;
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(106, 20, 235, 0.3);
+        }
+
+        /* Overlay */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: -1;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            0% {
+                opacity: 0;
+            }
+            100% {
+                opacity: 1;
+            }
+        }
+
+        /* Countdown Text */
+        .countdown {
+            font-size: 14px;
+            color: #777;
+            margin-top: 10px;
+        }
+           /* GIF and Icon Styles */
+    .email-gif {
+        width: 150px;
+        height: auto;
+        margin-bottom: 20px;
+        animation: bounce 2s infinite;
+    }
+
+    </style>
+</head>
+<body>
+    <!-- Overlay -->
+    <div class="overlay"></div>
+
+    <!-- Popup -->
+    <div class="popup__wrapper">
+        <div class="container">
+            <!-- <img src="{%static 'img/done.gif'%}" alt="Email Sent" class="email-gif"> -->
+            <img src="/static/img/done.gif" alt="Email Sent" class="email-gif" height="200" width="200">
+            <h1>🎉 Email Verified Successfully!</h1>
+            <p>Dear <strong>{{ user.username }}</strong>,</p>
+            <p>Thank you for verifying your email address. Your account is now activated. You will be redirected to the login page in <span id="countdown">3</span> seconds.</p>
+            <!-- <a href="{% url 'login_view' %}" class="button">Log In Now</a> -->
+            <div class="countdown">(Or click the button above to log in immediately)</div>
+        </div>
+    </div>
+
+    <!-- JavaScript for Auto-Redirect -->
+    <script>
+        // Set the countdown time (in seconds)
+        let countdownTime = 5;
+
+        // Function to update the countdown
+        function updateCountdown() {
+            const countdownElement = document.getElementById('countdown');
+            if (countdownTime > 0) {
+                countdownElement.textContent = countdownTime;
+                countdownTime--;
+                setTimeout(updateCountdown, 1000); // Update every second
+            } else {
+                // Redirect to the login page
+                window.location.href = "{% url 'login_view' %}";
+            }
+        }
+
+        // Start the countdown
+        updateCountdown();
+    </script>
+</body>
+</html>
